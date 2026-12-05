@@ -1,0 +1,16 @@
+{
+ "source": "Studio/projects/ProjectH/resources/art/out/picked/hpx_hero_canon_sheet.png",
+ "rows": 64,
+ "front": {
+  "w": 20,
+  "h": 64,
+  "cx": 9.5,
+  "fy": 64
+ },
+ "back": {
+  "w": 22,
+  "h": 64,
+  "cx": 11.0,
+  "fy": 64
+ }
+}

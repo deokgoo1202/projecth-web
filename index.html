@@ -1,0 +1,1803 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">  <!-- 2026-12-04 favicon.ico 404 가 콘솔을 채웠다(로컬 · 공개 둘 다) -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>불신지옥 — 핵슬 프로토</title>
+<!--
+  ProjectH 「불신지옥」(🔄 B-32 · 옛 「예수천국 불신지옥」) 첫 프로토 — 도트 탑뷰 핵앤슬래시 (일회용)
+  기획 = Studio/projects/ProjectH/docs/prototype/핵슬 프로토(ArpgProto).md
+  질문 = 무리를 쓸고 · 장비가 터지고 · 낀 장비로 환생 던전 한 단계 더 — «한 판 더»가 서나?
+  그림 = ProjectG 관문 통과 캐릭터를 «임시로» 빌린다(출시물에 넣지 않는다).
+  값 = 아래 DATA 한 덩어리(🔸 AI 잠정). ?auto=1 = 봇이 대신 논다(화면 확인용) · ?seed=N
+-->
+<style>
+  html,body{margin:0;height:100%;background:#05070b;overflow:hidden;color:#e6edf5;
+    font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none}
+  canvas{position:absolute;inset:0;display:block;cursor:crosshair}
+  .panel{position:absolute;background:rgba(8,12,20,.78);border:1px solid #2a3a52;border-radius:4px;padding:6px 10px;font-size:13px}
+  /* 🔄 2026-12-02 HUD = 디아블로4 배치(B-26 · 배치만 — 그림 · 글 · 수치는 우리 것) */
+  #tl{right:12px;top:214px;width:200px;background:none;border:0;padding:0;text-align:right;text-shadow:0 1px 3px #000}
+  #tl b{color:#e8d9a8;font-size:15px}
+  #mm{position:absolute;right:12px;top:12px;width:200px;height:196px;padding:0;overflow:hidden}
+  #mini{width:200px;height:196px;image-rendering:pixelated;display:block}
+  #obj{font-size:12px;color:#c9d6e3;margin-top:2px}
+  .bar{height:8px;background:#141c28;border:1px solid #2a3a52;margin:4px 0 6px;position:relative}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;background:#7fb8ff}
+  #prog>i{background:linear-gradient(90deg,#5ec8ff,#c6f0ff)}
+  #xp>i{background:#c9a44a}
+  #tr{right:12px;top:auto;bottom:12px;text-align:right;line-height:1.5;font-size:11px;background:rgba(8,12,20,.55)}
+  #bot{left:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:none;border:0;padding:0}   /* 🔄 B-43 하데스 2 식 — 왼쪽 아래 */
+  .hb{position:relative;width:260px;height:18px;margin:0;border:1px solid #000;background:#0d0a0a;box-shadow:0 0 0 1px #3b2f1e}
+  .hb>i{position:absolute;left:0;top:0;bottom:0}
+  #hp>i{background:linear-gradient(#e8594e,#8f1a1f)} 
+  .hb .bt{position:absolute;left:8px;top:0;bottom:0;line-height:18px;font-size:12px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+  .sk .cnt{position:absolute;right:2px;top:0;z-index:3;font-size:12px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}   /* B-61 남은 충전 */
+  #tlv{left:16px;top:14px;background:none;border:0;padding:0}
+  .orb{position:relative;width:108px;height:108px}
+  .orb canvas{width:108px;height:108px;image-rendering:pixelated}
+  .orb .bt{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:12px;text-shadow:0 1px 2px #000,0 0 4px #000;opacity:.0;transition:opacity .2s}
+  .orb:hover .bt,.orb.low .bt{opacity:1}
+  /* 🔄 B-43 — 막대가 곧 표시(옛 구슬 판은 숨겼다) */
+  #mid{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:6px}
+  #lvrow{display:flex;align-items:center;gap:6px;width:200px}
+  #plv{min-width:26px;height:22px;line-height:22px;text-align:center;font-size:13px;font-weight:bold;color:#f1dfa6;background:#1a1410;border:1px solid #6b5636;border-radius:3px}
+  #xp{flex:1;height:5px;margin:0;border-color:#3d3324;background:#0e0b08}
+  #xptxt{display:none}
+  .skrow{display:flex;gap:4px}
+  .sk{width:42px;height:42px;border:2px solid #4a3e2c;background:radial-gradient(#1b1a1c,#0a0a0c);position:relative;font-size:11px;text-align:center;padding-top:10px;box-sizing:border-box;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #000}
+  .sk-m{border-color:#6b5636}
+  .sk.off{opacity:.3}
+  .sk.empty{border-style:dashed;opacity:.45}   /* B-57 빈 스킬 칸 */
+  .sk.empty .ski{display:none}
+  #pips{position:absolute;left:4px;right:4px;top:2px;display:flex;gap:2px;z-index:2}
+  #pips i{flex:1;height:3px;background:#2a2418}#pips i.on{background:#f1dfa6}
+  .sk .ski{position:absolute;left:3px;top:3px;width:32px;height:32px;image-rendering:pixelated}
+  .sk .cd{z-index:1}
+  .sk kbd{z-index:2;white-space:nowrap;position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-family:inherit;font-size:10px;color:#e6d6ae;background:#15110c;border:1px solid #5c4c33;border-radius:2px;padding:0 4px;line-height:14px}
+  .sk .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65)}
+  .sk span{position:relative}
+  #bubble{position:absolute;transform:translate(-50%,-100%);background:rgba(12,16,24,.88);color:#e8f2fa;border:1px solid #5d7f9c;padding:6px 10px;border-radius:6px;font-size:15px;white-space:nowrap;pointer-events:none;display:none}
+  #bubble:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:#5d7f9c;border-bottom:0}
+  #hint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);color:#dfeefa;font-size:18px;text-shadow:0 2px 4px #000;pointer-events:none;display:none;letter-spacing:1px}
+  #hint kbd{display:inline-block;min-width:24px;padding:2px 6px;margin:0 2px;border:1px solid #9fb9d4;border-radius:4px;background:rgba(20,30,44,.85);font-size:16px}
+  #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
+  #banner{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:24px;font-weight:bold;
+    text-shadow:0 2px 6px #000,0 0 18px #4aa8ff;opacity:0;transition:opacity .3s;white-space:nowrap;pointer-events:none}
+  #boss{left:50%;top:12px;transform:translateX(-50%);width:min(420px,calc(100vw - 480px));display:none;text-align:center}   /* 🔄 QA #2 — 작은 창에서 왼쪽 위 레벨 줄 · 미니맵을 덮었다 → 양쪽 240 칸을 비운다 */
+  #boss .bar{height:12px}
+  #boss .bar>i{background:linear-gradient(#ff7a3a,#a3260f)}
+  #help{right:12px;top:84px;display:none;line-height:1.7}
+  #help kbd{background:#1b2638;border:1px solid #3a4c68;border-radius:3px;padding:0 5px;font-family:inherit}
+  .row{display:flex;gap:16px}
+  .slots{display:grid;grid-template-columns:repeat(2,64px);gap:8px}
+  .cell{width:56px;height:56px;border:1px solid #2f3e56;background:#0b1019;display:flex;align-items:center;justify-content:center;position:relative}
+  .slots .cell{width:64px;height:64px}
+  .cell img{width:32px;height:32px;image-rendering:pixelated}   /* 아이콘 32칸 = 1배(칸이 고르게) */
+  .cell .lab{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;color:#6f839e}
+  .cell:hover{border-color:#9fd3ff}
+  .r0{box-shadow:inset 0 0 0 1px #555}.r1{box-shadow:inset 0 0 0 1px #3f6fc4}.r2{box-shadow:inset 0 0 0 1px #c9a72a}.r3{box-shadow:inset 0 0 8px 1px #ff8a1f}
+  .up{color:#7dff8a}.dn{color:#ff6b6b}.uq{color:#ff9d3c}.dim{color:#7f8ea3}
+  #dead{left:50%;top:40%;transform:translate(-50%,-50%);display:none;text-align:center;padding:18px 28px;font-size:15px}
+  #dead b{font-size:26px;color:#ff6b6b}
+  /* P-15 공양 — 셋 중 하나(하데스 식 카드 · 그림 · 테두리는 우리 것) · 받은 목록 = 왼쪽 가장자리(B-43) */
+  #offer{left:50%;top:50%;transform:translate(-50%,-50%);display:none;padding:14px 16px;background:rgba(8,6,6,.92);border:1px solid #5c4c33}
+  #offer .oh{font-size:14px;color:#e8d9a8;margin-bottom:10px}
+  .ocards{display:flex;gap:10px}
+  .oc{position:relative;width:180px;min-height:150px;padding:10px 12px 22px;background:#120d0b;border:1px solid #3b2f1e;border-top:3px solid var(--fc);cursor:pointer;box-sizing:border-box}
+  .oc:hover{border-color:var(--fc);background:#1a1310}
+  .oc .of{font-size:11px;color:var(--fc);letter-spacing:2px}
+  .oc .on{font-size:16px;font-weight:bold;color:#f1e6c8;margin:4px 0 8px}
+  .oc .od{font-size:12px;line-height:1.5;color:#c9d6e3;word-break:keep-all}   /* 🔄 2026-12-05 «12 / 초»처럼 한 글자만 넘어가지 않게(QA 담당) */
+  .oc .ow{margin-top:8px;padding-right:20px;font-size:10px;color:#7f8ea3;font-style:italic;word-break:keep-all}   /* 🔄 2026-12-05 오른쪽 아래 [키] 표시에 끝 글자가 가렸다(QA 담당) — 떠 있지 않고 글 흐름 안에 둔다(두 줄이면 설명과 겹쳤다) */
+  .oc kbd{position:absolute;right:8px;bottom:6px;font-size:10px;color:#e6d6ae;background:#15110c;border:1px solid #5c4c33;border-radius:2px;padding:0 4px}
+  #boons{left:16px;top:44px;display:none;background:none;border:0;padding:0;font-size:11px;line-height:1.7;text-shadow:0 1px 2px #000}
+  #boons .bn{color:#d9dfe6;border-left:2px solid var(--fc);padding-left:6px;margin-bottom:2px;background:rgba(8,6,6,.45)}
+  #boons .bn b{color:var(--fc);font-weight:normal;margin-right:3px}
+  #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#7f8ea3}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="load">얼음 지옥을 녹이는 중…</div>
+<div class="panel" id="mm"><canvas id="mini" width="100" height="98"></canvas></div>
+<div class="panel" id="tl">
+  <div id="tlrift">환생 던전 <b id="lv">1</b>단계 <span class="dim" id="lvbest"></span>
+  <div class="bar" id="prog"><i></i></div><div id="obj"></div></div>
+</div>
+<div class="panel" id="tr"><span class="dim">H 조작</span></div>
+<div class="panel" id="help">
+  <kbd>WASD</kbd> 이동 · <kbd>마우스</kbd> 방향<br>
+  <kbd>왼클릭</kbd>(누르고 있기) 베기<br>
+  <kbd>왼클릭</kbd> 이어 누르기 = 4연타(마지막이 가장 세다)<br>
+  <kbd>우클릭</kbd> 돌진 찌르기(2번 담아 둔다 · 4초마다 하나 찬다)<br>
+  <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> 스킬 칸(처음 = 1번 회전베기 · <kbd>Q</kbd> 도 1번) — 믿음에서 스킬을 얻는다<br>
+  <kbd>Space</kbd> 대시(무적 · 2번 담아 둔다)<br>
+  <kbd>+</kbd> <kbd>-</kbd> 화면 크기(캐릭터 크기 판정)<br>
+  <kbd>F2</kbd> 봇 켜기/끄기 · <kbd>P</kbd> 멈춤 · <kbd>O</kbd> 주인공 테두리 비교 · <kbd>B</kbd> 주인공 동작(B안) ↔ 정본 정지<br>
+  <kbd>T</kbd> 잡몹 예고 채움 ↔ 테두리만 ↔ 끔(비교) · <kbd>N</kbd> 눈 켜기/끄기(비교)<br>
+  🧪 시험판: 처음부터 스킬 칸 1 ~ 4 가 다 찬다 · <kbd>F4</kbd> 다른 스킬 묶음으로(여섯 다 써 보기) 그림
+</div>
+<div class="panel" id="boss"><span id="bossname">수호자</span><div class="bar"><i></i></div></div>
+<div class="panel" id="tlv"><div id="lvrow"><span id="plv">1</span><div class="bar" id="xp"><i></i></div><span id="xptxt"></span></div></div>
+<div class="panel" id="bot">
+    <div class="skrow">
+      <!-- 🆕 B-57 스킬 칸 1 ~ 4(디아블로4 식 숫자키) — 그림 · 이름은 renderSkills 가 채운다 -->
+      <div class="sk" id="sk1"><div class="cd"></div><img class="ski" alt=""><kbd>1</kbd></div>
+      <div class="sk" id="sk2"><div class="cd"></div><img class="ski" alt=""><kbd>2</kbd></div>
+      <div class="sk" id="sk3"><div class="cd"></div><img class="ski" alt=""><kbd>3</kbd></div>
+      <div class="sk" id="sk4"><div class="cd"></div><img class="ski" alt=""><kbd>4</kbd></div>
+      <div class="sk" id="skd" title="대시 — 충전 2번"><div class="cd"></div><img class="ski" src="assets/icons/dash.png"><b class="cnt"></b><kbd>Space</kbd></div>
+      <div class="sk sk-m" title="기본 공격 — 이어 누르면 4연타"><img class="ski" src="assets/icons/slash.png"><span id="pips"></span><kbd>좌클릭</kbd></div>
+      <div class="sk sk-m" id="skr" title="돌진 찌르기 — 충전 2번"><div class="cd"></div><img class="ski" src="assets/icons/heavy.png"><b class="cnt"></b><kbd>우클릭</kbd></div>
+    </div>
+  <div class="hb" id="hp"><i></i><span class="bt" id="hptxt"></span></div>
+</div>
+<div id="banner"></div>
+<div id="bubble"></div>
+<div id="hint"></div>
+<div id="fade"></div>
+<div class="panel" id="offer"></div>
+<div class="panel" id="boons"></div>
+<div class="panel" id="dead"><b>쓰러졌다</b><br><br>눈앞이 하얗게 언다…<br><span class="dim">R 또는 클릭 — 다시 깨어난다(처음부터)</span></div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════════════════
+// DATA — 값은 전부 여기(🔸 AI 잠정). 코드에 숫자를 흩지 않는다.
+// ════════════════════════════════════════════════════════════════════
+const DATA = {
+  view: { heights: [360, 480, 600], start: 1 },          // 세로로 보이는 월드 칸 수(+/- 로 바꾼다) · 정수 배율로 그린다
+  arena: { w: 1900, h: 1300, wall: 56 },
+  hero: { hp: 120, speed: 180,   /* 🔄 B-61 기력(mana 60 · 초당 5 · 맞히면 +3)을 없앴다 */   /* 🔄 B-45 150 → 180 */ atkPerSec: 2.2, range: 74, arcDeg: 150,
+          dashDist: 150, dashTime: 0.15, dashCd: 1.9, dashCharges: 2, dashGap: 0.2,   /* B-61 dashCd = 한 칸이 다시 차는 시간 · 🔄 B-65 0.9 → 1.9(형 «구르기 쿨타임 1초 더») */ whirl: { cost: 22, radius: 105, mul: 1.5, cd: 0.35 },
+          crit: 5, critMul: 150, pickup: 34, r: 13, bagSize: 24, moveWhileAtk: 0.35,
+          // B-31 기본 공격 4연타(좌클릭) · 강베기(우클릭) — hit = 칼이 가장 빠른 장(동작 길이 대비) · lunge = 맞기 전까지 앞으로 미는 칸 🔸
+          combo: [ { clip: 'slash',  mul: 1.0,  arc: 150, range: 1.0,  hit: 0.40, lunge: 0 },
+                   { clip: 'slash2', mul: 1.1,  arc: 170, range: 1.0,  hit: 0.42, lunge: 0 },
+                   { clip: 'slash3', mul: 1.25, arc: 120, range: 1.15, hit: 0.40, lunge: 0 },   // 🔄 B-59 34 → 0 — 평타는 제자리(형 «평타는 제자리에서 공격하는 형태»)
+                   { clip: 'slash4', mul: 1.8,  arc: 210, range: 1.3,  hit: 0.45, lunge: 0, shake: 5 } ],   // 🔄 B-59 46 → 0
+          comboWindow: 0.55,
+          // 🔄 B-46 우클릭 = 돌진 찌르기 — from ~ to(동작 비율) 동안 dist 칸 나아가며 몸 앞 width 칸 안의 적을 한 번씩 · 그림 = ⏳ Mixamo «Stabbing» · 임시 slash3(달려들며 베기)
+          heavy: { clip: 'stab', mul: 2.4, thrust: { dist: 120, from: 0.2, to: 0.68, width: 34, reach: 26 },   /* 🔄 B-65 찌르기 = 구르기만큼(250ms 중 20 ~ 68% = 120ms 에 120칸 ≈ 대시와 같은 초당 1000칸) */ charges: 2, cd: 4.0, shake: 6 } },   // 🔄 B-61 충전 2번 · cd = 한 칸이 다시 차는 시간(옛 기력 25 · 재사용 2.0)
+  level: { xpBase: 40, xpGrow: 1.33, hpPer: 12, dmgPctPer: 8 },
+  // B-50 구역 1(얼음 설산 · 나태) = 네 장 — 맵 끝 무리(= 공양 무리 · B-49 맵당 하나)를 치우면 다음 맵 길이 열린다 · 마지막 맵 끝 = 보스
+  //   1-1 그림은 옛 자리 그대로(assets/world) · 나머지는 bake_world.py --layout maps/m1_N.json 이 구운 것
+  // 🔄 B-51 — 하데스 식 «통에서 뽑기»: 처음(고정) → 통에서 겹치지 않게 draws 장(순서도 무작위 · 게임 씨앗 rnd) → 끝(고정 · 보스) · 판마다 다시 뽑는다
+  // 🔄 B-52 — 구역 안 맵들은 적 명단이 같다 · 맵마다 «무리 짜임»(enc)이 다르다 🔸 값은 해 보고
+  //   step = 구운 무리 자리 중 몇 칸마다 쓰나(끝 자리 = 공양 무리는 늘 쓴다) · size = 한 무리 마릿수 · spread = 무리 안 흩어짐(px)
+  //   split = 한 자리를 몇 떼로 쪼개나 · side = 떼를 길 양옆으로 비켜 세우는 거리 · scatter = 떼 중심을 아무 쪽으로 흩는 거리
+  zone1: { name: '구역 1', draws: 3, maxPacks: 4,   /* 🆕 B-66 한 맵 무리 3 ~ 4(로그라이트 방) — 구운 무리 자리가 많으면 건너뛰며 고른다 */
+    start: { dir: 'assets/world',      name: '얼음 설산',     enc: { size: [3, 5], spread: 50 } },                             // 길 따라 고르게
+    pool: [ { dir: 'assets/world/m1_2', name: '얼어붙은 호수', enc: { size: [4, 6], spread: 95 } },                    // 넓은 빙판에 큰 무리 · 🔄 2026-12-05 step 2 · 6~8 → 무리 셋 · 4~6
+            { dir: 'assets/world/m1_3', name: '얼음 기둥 들판', enc: { split: 2, side: 170, size: [2, 3], spread: 35 } },       // 길 양옆 기둥 사이 매복
+            { dir: 'assets/world/m1_5', name: '얼음 묘지',     enc: { size: [2, 4], spread: 45, scatter: 150 } },              // 무덤 사이 흩어진 작은 무리
+            { dir: 'assets/world/m1_6', name: '갈라진 빙하',   enc: { size: [4, 5], spread: 28 } },                    // 균열 길목에 뭉친 무리
+            { dir: 'assets/world/m1_7', name: '얼음 계단',     enc: { size: [2, 3], spread: 40 } },                             // 단마다 한 무리
+            { dir: 'assets/world/m1_8', name: '죽은 숲',       enc: { split: 3, scatter: 220, size: [1, 2], spread: 20 } },     // 나무 사이 한두 마리씩
+            { dir: 'assets/world/m1_9', name: '떠 있는 얼음섬', enc: { size: [3, 5], spread: 70 } } ],                 // 섬마다 한 판 · 🔄 2026-12-05 step 2 · 5~7 → 무리 넷 · 3~5
+    boss:  { dir: 'assets/world/m1_4', name: '칼날 능선', boss: 'yeti', enc: { size: [2, 3], spread: 30 } } },                  // 좁은 능선 · 끝에 예티
+  enemies: {
+    goblin: { name: '잠든 자',     wake: 110, interrupt: true, /* 🔄 B-64 옛 «작은 악마» → 잠든 자(눈더미처럼 웅크려 자다 가까이 오면 깬다 · 깨는 거리 110 — 다른 적 220) */ hp: 22,  dmg: 6,  speed: 108, range: 30, wind: 0.32, recover: 0.6, /* 🔄 B-55 0.45 → 0.6 — 연타 간격이 대시 두 번(1.05초)보다 길게 */ xp: 6,  r: 12, prog: 1.2, weight: 6, kb: 1.0 },
+    skel:   { name: '물집 죄인',   /* 🔄 B-64 옛 «얼어붙은 죄인» · 🔄 B-68 쓰러지면 얼음 판(burst) */ burst: { r: 46, dur: 4 }, hp: 58,  dmg: 11, speed: 70,  range: 36, wind: 0.5,  recover: 0.55, xp: 12, r: 13, prog: 2.4,   weight: 3, kb: 0.6 },
+    chief:  { name: '우는 넋',     /* 🔄 B-64 옛 «악마 주술사» · 🔄 B-68 멀리서 쏘던 불덩이를 버리고 가까이 와 운 뒤 넓은 부채꼴 얼음 숨 · 우는 동안 맞으면 끊긴다 */ hp: 32,  dmg: 9,  speed: 84,  range: 110, wind: 0.9, recover: 0.4,  xp: 10, r: 12, prog: 2.4,   weight: 2, kb: 0.9,
+              fan: { r: 150, half: 0.55 }, interrupt: true, cdMin: 2.2 },
+    // 🆕 B-64 옥졸(소머리 · 무거운 잡몹 — 근거 = 옥졸의 무기는 창 · 세계관 §6) · 🔸 값 = 물집 죄인과 수호자 사이 · ⏳ 창 일직선 찌르기는 다음(지금은 근접 한 방)
+    ox:     { name: '옥졸', hp: 110, dmg: 12, speed: 62, range: 120, wind: 0.85, recover: 0.8, xp: 22, r: 18, prog: 3.2, weight: 2, kb: 0.35, fan: { r: 170, half: 0.13 }, cdMin: 1.6 },   /* 🔄 B-68 봇 곡선 63% → 값 낮춤(16 → 12 · 예고 0.75 → 0.85 · 사이 1.6초 이상) */   // 🔄 B-68 창 줄 = 가는 긴 부채꼴(±7.5° · 170) · 안 끊긴다
+    // 🆕 B-64 정예 = 푸른 연꽃(팔한지옥 올발라) — 정예 자리의 첫 한 마리가 이것으로 나온다(DATA.elite 배수가 곱해진다) · ⏳ 맞으면 얼음 꽃잎이 튀는 것은 다음
+    lotus:  { name: '푸른 연꽃', hp: 70, dmg: 12, speed: 74, range: 40, wind: 0.55, recover: 0.6, xp: 14, r: 15, prog: 3, weight: 0, kb: 0.5,
+              bloom: { cd: 2.4, tele: 0.45, r: 95, n: 8, speed: 200, life: 0.39, dmg: 4 } },   /* 🔄 1.6 → 2.4초 · 꽃잎 5 → 4(봇 곡선) · 🔄 2026-12-05 수명 0.5 → 0.39 — 닿는 거리(200 × 수명 + 몸 17)를 원 반지름 95 에 맞춘다(QA 담당 — 119 칸에서 맞았다) */   // 🔄 B-68 맞으면 둘레 원 예고 뒤 얼음 꽃잎 여덟
+    brute:  { name: '얼음 지옥의 수호자', hp: 650, dmg: 24, speed: 78, range: 52, wind: 0.8, recover: 0.7, xp: 140, r: 26, prog: 0, weight: 0, kb: 0.12,
+              slamR: 88 },
+    // B-28 설산 꼭대기 보스 — 네 발 늑대(ProjectEighth 리카온 설정 · 이 게임 그림) · 덮치기 = 내려찍기 판정(slamR) 🔸 값은 수호자에서 옮김
+    wolf:   { name: '리카온', hp: 720, dmg: 26, speed: 96, range: 64, wind: 0.7, recover: 0.6, xp: 160, r: 30, prog: 0, weight: 0, kb: 0.1,
+              slamR: 80 },
+    // B-42 맵 1(얼음 설산) 꼭대기 보스 — 예티(지옥이 빚은 나태 B-44) · 🔸 패턴은 «형 움직임 한 줄» 전이라 옛 수호자(내려찍기 slamR) 그대로 · 공격 그림 = 두 팔로 덮치기(m_cast · 임시 — 창 클립은 Mixamo 대기)
+    yeti:   { name: '예티', hp: 720, dmg: 26, speed: 80, range: 60, wind: 0.8, recover: 0.7, xp: 160, r: 30, prog: 0, weight: 0, kb: 0.1,
+              slamR: 92 },
+  },
+  rift: { maxAlive: 30, spawnEvery: 0.55, pack: [3, 6], spawnMinDist: 430, hpMul: 1.18, dmgMul: 1.11, guardianDist: 260 },
+  elite: { hp: 4, dmg: 1.4, xp: 6, globes: 2 },   // 🆕 B-56 맵마다 정예 하나(보스 맵 빼고) · null 이면 없음
+  loot: {
+    drop: { goblin: 0.09, skel: 0.16, chief: 0.16 }, globe: 0.06, globeHeal: 0.2,
+    guardianDrops: [4, 6],
+    rarity: [ { name: '일반', col: '#d8d8d8', w: 55, aff: [0, 0], mats: 1 },
+              { name: '마법', col: '#6aa8ff', w: 32, aff: [1, 2], mats: 2 },
+              { name: '희귀', col: '#ffd84a', w: 11, aff: [3, 4], mats: 5 },
+              { name: '전설', col: '#ff8a1f', w: 2,  aff: [3, 3], mats: 15 } ],
+    legendPerLevel: 0.7,     // 단계마다 전설 무게 +
+    ilvlScale: 0.14,         // 아이템 레벨 1당 수치 +14%
+  },
+  bases: {
+    weapon: { name: '무기',   names: ['녹슨 검', '얼음 송곳', '형벌의 칼', '타락한 대검'], dmg: [7, 12] },
+    armor:  { name: '갑옷',   names: ['누더기 외투', '얼어붙은 사슬갑옷', '고행자의 흉갑'], life: 22, dr: 4 },
+    ring:   { name: '반지',   names: ['뼈 반지', '서리 반지', '죄인의 고리'] },
+    amulet: { name: '목걸이', names: ['깨진 묵주', '얼음 부적', '망자의 목걸이'] },
+  },
+  affixes: [   // [id, 표기, 슬롯, 최소, 최대, 아이템 레벨로 크나]
+    ['dmgFlat',  '공격력 +%v',        ['weapon','ring','amulet'], 2, 5, true],
+    ['dmgPct',   '피해 +%v%',         ['weapon','armor','ring','amulet'], 6, 14, false],
+    ['atkSpd',   '공격 속도 +%v%',    ['weapon','ring','amulet'], 5, 12, false],
+    ['crit',     '치명타 확률 +%v%',  ['weapon','ring','amulet'], 2, 5, false],
+    ['critDmg',  '치명타 피해 +%v%',  ['weapon','ring','amulet'], 15, 35, false],
+    ['life',     '최대 생명력 +%v',   ['armor','ring','amulet'], 12, 30, true],
+    ['lifeSteal','생명력 흡수 %v%',   ['weapon','ring'], 1, 3, false],
+    ['move',     '이동 속도 +%v%',    ['armor','amulet'], 4, 8, false],
+    ['area',     '공격 범위 +%v%',    ['weapon','amulet'], 8, 18, false],
+    ['dr',       '받는 피해 -%v%',    ['armor'], 3, 7, false],
+    ['chargeRate','충전 속도 +%v%',    ['ring','amulet'], 15, 35, false],
+  ],
+  uniques: [
+    ['frostNova', '서리 지옥',   '적을 처치하면 30% 확률로 얼음 폭발(공격력 150%)'],
+    ['whirlStorm','회전 폭풍',   '회전베기 범위 +60% · 마나 소모 -40%'],
+    ['execute',   '처형인',      '생명력 30% 이하인 적에게 피해 +100%'],
+    ['shadowStep','그림자 걸음', '대시 충전 2배 빠르게 · 대시로 지나간 적에게 공격력 200%'],
+    ['bloodPact', '피의 서약',   '치명타마다 생명력 2% 회복'],
+    ['echo',      '메아리',      '베기가 25% 확률로 한 번 더 벤다'],
+  ],
+  // 🆕 P-15(🔸 AI 안 · 2026-12-02 밤) — 판 안의 힘 = 이승에서 올린 공양. 무리(구역)를 다 치우면 그 자리에 공양상 · 셋 중 하나.
+  //   갈래 = 육법공양(향 · 등 · 꽃 · 차 · 쌀 · 과일 · encykorea «공양»). 카드에 누가 올렸는지 쓰지 않는다(엔딩 뒤 다시 읽힌다 P-8)
+  // 🆕 B-57 스킬 칸 1 ~ 4(디아블로4 식) · 스킬은 공양에서(Shape of Dreams 식 — 구조만) · 결 = 식칼 + 얼음 지옥 🔸 값은 해 보고
+  //   lvUp = 단계마다 피해 +30% · 재사용 −10%(최대 3단계) · cd = 재사용(초)
+  //   🔄 B-60 스킬은 기력을 안 쓴다(Shape of Dreams 식 · 형 «ㄱㄱㄱ») — cost 0 · 옛 기력 22 · 16 · 24 · 26 · 20 · 34 / 옛 재사용 0.35 · 0.8 · 2 · 5 · 3 · 8
+  skills: {
+    whirl:  { name: '회전베기',     desc: '제자리에서 한 바퀴 — 둘레를 벤다',                         cost: 0, cd: 3.0 },
+    knives: { name: '식칼 부채',    desc: '커서 쪽으로 식칼 셋을 부채꼴로 던진다',                   cost: 0, cd: 2.5, mul: 0.8, n: 3, spread: 0.6, speed: 520, life: 0.6 },
+    spikes: { name: '얼음 가시 줄', desc: '커서 쪽으로 얼음 가시가 차례로 솟는다(절벽은 못 넘는다)',  cost: 0, cd: 4.5, mul: 1.3, n: 6, gap: 34, delay: 0.06, r: 26 },
+    frost:  { name: '서리 터짐',    desc: '둘레에 서리 — 맞은 적은 2초 동안 느려진다',             cost: 0, cd: 8.0, mul: 0.9, r: 110, slow: 0.45, slowT: 2 },
+    blink:  { name: '그림자 걸음',  desc: '커서 쪽으로 순간 이동 — 지나간 길의 적을 벤다',          cost: 0, cd: 5.0, mul: 1.5, dist: 170 },
+    storm:  { name: '얼음 소용돌이', desc: '커서 자리에 3초 머물며 둘레를 계속 벤다',                cost: 0, cd: 12.0, mul: 0.32, r: 72, dur: 3, tick: 0.25, range: 280 },
+  },
+  skillMax: 3, skillLvDmg: 0.3, skillLvCd: 0.1,
+  // 🆕 2026-12-04 시험판 — 판을 시작하면 1 ~ 4 칸이 다 찬다 · F4 = 다음 묶음(여섯 스킬을 다 써 보게) · 형 «테스트를 위해 스킬 1,2,3,4 다 배운 상태로» · null 이면 B-57 원래대로(1번 회전베기만)
+  testSkills: [['whirl', 'knives', 'spikes', 'frost'], ['whirl', 'blink', 'storm', 'knives'], ['frost', 'spikes', 'storm', 'blink']],
+  offer: { touch: 26, choices: 3, fixed: true,   /* 🆕 B-67 보상 = 방에 처음부터 서 있는 꺼진 화로 → 무리를 다 치우면 불이 켜진다 · 고르면 출구가 열린다(false = 옛 «마지막 무리 자리에 불씨») */   // 🔄 B-49 — 맵마다 하나(맵 끝 무리 · 옛 B-48 «한 맵에 셋»은 고쳤다)
+    fam: { 스킬: '#8fd8ff', 향: '#c3b2e6', 등: '#ffd27a', 꽃: '#ff9ab8', 차: '#9fd3a0', 쌀: '#f1e6c8', 과일: '#ff9a62' },
+    powers: [
+      { id: 'smokeStep',  fam: '향',   name: '향 연기 걸음',   desc: '대시 충전 2배 빠르게 · 대시로 지나간 적에게 공격력 200%', uq: 'shadowStep' },
+      { id: 'smokeFeet',  fam: '향',   name: '가벼운 연기',     desc: '이동 속도 +15%', mod: { move: 15 } },
+      { id: 'lampCrit',   fam: '등',   name: '등불',            desc: '치명타 확률 +12%', mod: { crit: 12 } },
+      { id: 'lampJudge',  fam: '등',   name: '꺼지지 않는 등', desc: '생명력 30% 이하인 적에게 피해 +100%', uq: 'execute' },
+      { id: 'flowerWhirl',fam: '꽃',   name: '꽃바람',          desc: '회전베기 범위 +60% · 회전베기 재사용 -40%', uq: 'whirlStorm' },   // 🔄 B-60 옛 «기력 소모 -40%»
+      { id: 'smokeBeat',  fam: '향',   name: '타닥이는 향',     desc: '기본 공격이 맞으면 스킬 재사용 -0.25초', uq: 'hitCd' },   // 🆕 B-60
+      { id: 'teaClear',   fam: '차',   name: '맑은 차',         desc: '스킬 재사용 -20%', mod: { cdr: 20 } },   // 🆕 B-60
+      { id: 'flowerArea', fam: '꽃',   name: '흩날리는 꽃잎',   desc: '베기 · 회전베기 범위 +20%', mod: { area: 20 } },
+      { id: 'teaEcho',    fam: '차',   name: '차 한 잔의 여유', desc: '베기가 25% 확률로 한 번 더 벤다', uq: 'echo' },
+      { id: 'teaMana',    fam: '차',   name: '따뜻한 차',       desc: '대시 · 찌르기 충전 +40% 빠르게', mod: { chargeRate: 40 } },   // 🔄 B-61 옛 «기력 회복 +60%»
+      { id: 'riceDmg',    fam: '쌀',   name: '밥심',            desc: '주는 피해 +20%', mod: { dmgPct: 20 } },
+      { id: 'riceLife',   fam: '쌀',   name: '고봉밥',          desc: '최대 생명력 +30', mod: { life: 30 } },
+      { id: 'fruitSteal', fam: '과일', name: '잘 익은 과일',    desc: '준 피해의 3%를 생명력으로', mod: { lifeSteal: 3 } },
+      { id: 'fruitCrit',  fam: '과일', name: '단물',            desc: '치명타마다 생명력 2% 회복', uq: 'bloodPact' } ],
+    firstLine: '…불신지옥이라며. 그럼 믿을 건 나밖에 없네' },   // 🔄 B-63 믿음(형 «나 자신을 믿는다») · 🔸 AI 문장 · 옛 «누가 여기다 상을…? 지옥에도 서비스가 있네»(공양)
+  feel: { snow: true, /* B-58 */ mobTele: true, /* B-55 잡몹 바닥 예고(근접 부채꼴 · 주술사 조준 줄) — false 면 옛날(예고 없음 · 몸 둘레 판정) */ hitstop: 0.035, critHitstop: 0.065, flash: 0.08, kb: 170, shakeCrit: 3, shakeHurt: 4 },
+  // 빌린 그림의 발 기준점(rig.json feet) — file:// 로도 열리게 여기 옮겨 둔다
+  // 주인공 = 정본 시트 7(사용자 2026-12-01) 을 64칸으로 접은 두 장 — 앞 3/4 · 뒤 + 좌우 뒤집기 = 비스듬한 4방향(B-13).
+  //   만든 도구 = Studio/projects/ProjectH/resources/art/compose/make_proto_hero.py (meta.json 의 값을 옮긴다)
+  //   ⚠️ 동작 프레임이 아직 없다 — 걷기 = 1칸 들썩 · 베기 = 겨눈 쪽으로 1~2칸 내딛기(정수 칸 이동만 · 늘리거나 돌리지 않는다)
+  heroArt: { front: { cx: 9.5, fy: 64 }, back: { cx: 11, fy: 64 }, upDeadzone: 0.25, outlineCol: '#9fb9d4' },
+  // 🆕 2026-12-02 주인공 동작 = B안 3D 에서 찍어 접은 도트(김덕규 «B로 가자» · «프로토에 B 넣어봐»)
+  //   만든 도구 = Studio/projects/ProjectH/resources/art/compose/hero3d/export_proto_b.py → assets/hero_b/meta.json 의 값을 옮긴다
+  //   쓰러짐 · 맞음은 동작이 없어 위 정본 정지 그림 · B 키 = 정본 정지 그림과 바꿔 보기
+  //   flip = 그 방향 그림이 원래 왼쪽을 본다(3D 뒤 3/4 = 카메라가 주인공 왼쪽 뒤 → 왼쪽 위를 본다 · 2026-12-02 화면 확인)
+  //   베기 = 한 발 내딛는 베기(Downward Slash 7장 · 형 «1번으로 ㄱㄱ») — 발걸음이 그림 안에 있으니 공격 중엔 몸을 안 옮긴다(lockMoveOnAtk)
+  //   🔄 8방향(형 «4방향말고 8방향으로 가자») · 베기 앞 이음 2장(대기 → 베기 첫 자세 · 칼 튀는 것) · 대시 2장(전력 질주에서 몸을 던진 장)
+  // 🆕 시작 장면(B-21 · 형 원문 = DECISIONS B-21) — 값은 assets/intro/meta.json(compose/intro/export_intro.py)에서 옮긴다
+  intro: {
+    arena: { w: 1000, h: 820, wall: 0 },
+    // 절벽 위 대지(걸을 수 있는 곳) — 동쪽 끝으로 길이 나 있다(지금의 던전으로 이어진다)
+    plateau: [[150,260],[230,170],[360,140],[520,150],[640,190],[720,250],[820,300],[930,330],[990,355],[930,395],[820,420],[740,470],[650,540],[500,575],[340,560],[220,500],[160,400]],
+    cliff: 200,                         // 절벽 면이 아래로 보이는 높이(칸)
+    // 🔄 나무 · 주인공을 남쪽 낭떠러지 끝으로 — 첫 화면 아래쪽에 절벽이 들어와야 «높은 곳»으로 읽힌다(가운데 두니 판떼기로 보였다)
+    tree: { x: 300, y: 470, cx: 102.5, fy: 250 },   // 🔄 키 128 → 250(주인공의 약 3.8배 · 형 «나무가 너무 작아»)
+    heroStart: { x: 392, y: 518 },   // 🔄 (336, 500) 은 누운 몸이 나무 줄기에 겹쳤다(형 «처음 깨어날 때 나무랑 위치가 겹쳐서 어색해»)       // 나무 아래(나무 발보다 아래 → 주인공이 앞에 그려진다)
+    imp: { x: 690, y: 365, wake: 170, after: 110, ahead: 240 },  // 작은 악마 하나 — 🔄 B-25 검을 쥐고 after 칸 걸으면 ahead 칸 앞에 나타난다
+    exitX: 945,
+    // 🆕 B-40 — 깨어나는 절벽 끝 = 둘째 길(뛰어내리기)의 자리. 첫 탈출 전에는 내려다보고 물러선다(벽이 아니라 그가 아직 아래를 볼 마음이 없다)
+    edge: { x: 392, y: 545, r: 300, probe: 18, cd: 7, line: '…아니, 저긴 아니지.', open: false },   // open = 가짜 탈출(B-39) 뒤 · ⏳ 탈출이 생기면 켠다
+    hero: { cx: 27.0, fy: 66, n: { lie: 1, getup: 15, look: 33, liek: 1, getupk: 15 }, ms: 140 },   // 🔄 2026-12-03 liek · getupk = 식칼 든 채(다시 깨어남) · 식칼이 상자를 넓혀 cx 22 → 27(meta.json)
+    // B-22 — 검 없이 깨어나 대지를 오르다 땅에 꽂힌 검을 줍고 장착한다(악마는 검을 쥔 뒤에야 깨어난다)
+    sword: { x: 480, y: 425, cx: 5.0, fy: 17, w: 9, h: 17, pick: 22 },   // cx · fy = assets/intro/meta.json 의 sword(내보내기 값)
+    lines: { rewake: '…또 자고 일어났네.', wake: '으으으… 춥다… 난방기가 또 고장났나…', look: '어 여긴 어디지…?', sword: '…식칼? 피가 묻어 있잖아',   // 🔸 AI 문장(B-27)
+             dream: '아 이건 꿈인가보다! 게임하다 자서 그런가보네...' },   // dream = B-25 형 원문   // sword 줄 = 🔸 AI 제안
+  },
+  heroNS: { views: { d0: { cx: 13.5, fy: 66 }, d45: { cx: 22.0, fy: 67 }, d90: { cx: 26.5, fy: 67 }, d135: { cx: 23.0, fy: 65 }, d180: { cx: 12.5, fy: 65 }, d225: { cx: 21.5, fy: 65 }, d270: { cx: 26.5, fy: 66 }, d315: { cx: 20.5, fy: 67 } }, clips: { idle: { ms: Array(16).fill(133) }, run: { ms: Array(11).fill(67) } } },   // B-22 검 없는 대기 · 달리기(hero_b_ns · views = meta.json 값)
+  // B-30 주인공 = 몸 + 장비 층(스튜디오 art_pixel_from_3d.md R10) — views = assets/hero_l/meta.json · 동작 박자는 heroB 와 같다
+  heroL: { views: { d0: { cx: 42.5, fy: 79 }, d45: { cx: 41.0, fy: 81 }, d90: { cx: 31.5, fy: 82 }, d135: { cx: 35.0, fy: 80 }, d180: { cx: 45.5, fy: 80 }, d225: { cx: 59.5, fy: 82 }, d270: { cx: 51.5, fy: 81 }, d315: { cx: 54.5, fy: 79 } }, weapons: ['knife', 'sword'] },
+  heroB: { views: { d0: { cx: 21.5, fy: 66 }, d45: { cx: 22.0, fy: 67 }, d90: { cx: 27.5, fy: 67 }, d135: { cx: 23.0, fy: 65 }, d180: { cx: 31.5, fy: 65 }, d225: { cx: 45.5, fy: 65 }, d270: { cx: 42.5, fy: 66 }, d315: { cx: 41.5, fy: 67 } },
+           lockMoveOnAtk: true,
+           clips: { idle: { ms: Array(16).fill(133) }, run: { ms: Array(11).fill(56) },   /* 🔄 B-45 달리기 장 67 → 56(이속과 같은 비율) */
+                    slash: { ms: [33, 33, 67, 50, 50, 50, 100, 50] }, dash: { ms: [75, 75] },
+                    slash2: { ms: [50, 67, 50, 40, 40, 50, 80, 60] }, slash3: { ms: [50, 50, 50, 40, 40, 50, 70, 70] },
+                    slash4: { ms: [60, 60, 60, 50, 40, 40, 60, 80, 80] }, heavy: { ms: [60, 70, 60, 40, 40, 50, 80, 80, 80] },
+                    stab: { ms: [30, 30, 20, 20, 30, 30, 30, 30, 30] } } },   /* 🔄 B-65 560 → 400 → 250ms(형 «구르기 만큼 빨라야») · 겨눔 · 당김 · 찌름(20 · 20) · 멈춤 · 거둠 */   /* 우클릭 돌진 찌르기 = Mixamo 뒷손 Stabbing(형 고름 2026-12-04) */
+  sprites: {
+    // 🔄 2026-12-02 이 게임 그림(3D → 도트 · export_proto_monsters.py 가 m_*/meta.json 에 남긴 값) — 옛 빌린 그림 값: goblin 39.25/76 · skel 36.9/75 · chief 37.33/77 · brute 24.93/94
+    // 🔄 B-64 구역 1 새 몬스터(3D → 도트 · run_mon2.sh · export_proto_monsters.py) — 옛 m_imp · m_sinner · m_caster 는 폴더만 남는다
+    goblin: { dir: 'm_sleeper', cx: 31,   fy: 60, w: 74,  h: 70 },   // 잠든 자
+    skel:   { dir: 'm_blister', cx: 40,   fy: 72, w: 80,  h: 85 },   // 물집 죄인
+    chief:  { dir: 'm_wailer',  cx: 41.5, fy: 63, w: 70,  h: 89 },   // 우는 넋
+    ox:     { dir: 'm_oxguard', cx: 85,   fy: 107, w: 164, h: 111 },   // 옥졸 — 🔄 2026-12-05 창을 쥔다(B-68 · 찌르기 = stab_rear · 좌우로 뒤집어 내보냄)
+    lotus:  { dir: 'm_lotus',   cx: 59.5, fy: 84, w: 98,  h: 110 },  // 푸른 연꽃(정예)
+    brute:  { dir: 'm_brute',  cx: 60,   fy: 92, w: 111, h: 101 },   // 뿔 달린 큰 악마(옛 수호자 · ?rift) 🔸
+    yeti:   { dir: 'm_yeti', cx: 82.5, fy: 165, w: 207, h: 175 },   // 예티 B1(3D → 도트 · 배율 × 2.4 · 대기 키 ≈ 주인공의 2.3배)
+    wolf:   { dir: 'm_lyc', cx: 79.5, fy: 129, views: { d0: { cx: 79.5, fy: 129 }, d45: { cx: 80.0, fy: 127 }, d90: { cx: 105.5, fy: 132 }, d135: { cx: 47.0, fy: 146 }, d180: { cx: 91.0, fy: 147 }, d225: { cx: 155.0, fy: 135 }, d270: { cx: 109.5, fy: 123 }, d315: { cx: 51.5, fy: 126 } } },   // 리카온(B-28 · px_beast.py · 네 발) · 🔄 8방향(카메라 8곳 · 뒤집지 않는다 · 주인공과 같은 방향 이름)
+  },
+  clips: { idle: 12, attack: 9, walk: 8, down: 6 },
+};
+
+// ════════════════════════════════════════════════════════════════════
+// 🔴 시험 인자(?auto · ?seed · ?canon …) · 봇(F2) · window.__ 훅은 내 PC 에서만 — 공개 주소에서 치트가 된다(studio_web_build.md §2)
+const LOCAL = /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);   // 빈 이름 = file://
+const Q = new URLSearchParams(LOCAL ? location.search : '');
+let BOT = Q.has('auto');
+let seed = (+Q.get('seed') || (Date.now() % 1e6)) >>> 0;
+function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+const R = (a, b) => a + (b - a) * rnd();
+const RI = (a, b) => Math.floor(R(a, b + 1));
+const pick = a => a[Math.floor(rnd() * a.length)];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const $ = id => document.getElementById(id);
+
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, zoom = 2, viewIdx = DATA.view.start;
+function resize() {
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  zoom = Math.max(1, Math.round(H / DATA.view.heights[viewIdx]));
+}
+addEventListener('resize', resize); resize();
+
+// ─── 그림 불러오기 ─────────────────────────────────────────────────
+const SPR = {};
+// 🔄 2026-12-02 밤 — 공개 주소(GitHub Pages)가 그림 약 3,300장을 한꺼번에 받으면 «429 요청이 너무 많다»로 끊어 게임이 안 열렸다(QA).
+//   → 동시에 받는 수를 줄이고(LOAD_MAX) · 실패하면 점점 길게 기다렸다 다시 받는다 · 받는 동안 몇 장째인지 보인다
+const LOAD_MAX = 24; let loadBusy = 0, loadDone = 0, loadAsk = 0; const loadQ = [];
+function loadPump() { while (loadBusy < LOAD_MAX && loadQ.length) { const f = loadQ.shift(); loadBusy++; f(); } }
+function loadImgRaw(src, tries = 8, wait = 300) {
+  loadAsk += tries === 8 ? 1 : 0;
+  return new Promise((ok, no) => { loadQ.push(() => { const i = new Image();
+    const fin = () => { loadBusy--; loadPump(); };
+    i.onload = () => { fin(); loadDone++; const L = document.getElementById('load'); if (L && L.style.display !== 'none' && loadDone % 50 === 0) L.textContent = `얼음 지옥을 녹이는 중… ${loadDone} / ${loadAsk}`; ok(i); };
+    i.onerror = () => { fin(); tries > 1 ? setTimeout(() => loadImgRaw(src, tries - 1, Math.min(wait * 2, 5000)).then(ok, no), wait) : no(src); };
+    i.src = src; }); loadPump(); });
+}
+// 🆕 2026-12-02 밤 — 배포판은 작은 그림을 큰 판(아틀라스)에 묶어 올린다(Tools/pack_atlas.py · deploy_web.ps1 이 부른다).
+//   자리표(assets/_atlas/index.json)가 있으면 판에서 잘라 쓰고(요청 3,300 → 수십) · 없으면(로컬) 낱장을 받는다. 잘라 낸 칸 = 원본 칸(묶을 때 장마다 대조)
+let ATLAS = null; const SHEETS = {};
+async function loadAtlas() { try { const r = await fetch('assets/_atlas/index.json'); if (r.ok) ATLAS = (await r.json()).map; } catch (e) { ATLAS = null; } }
+function loadImg(src) {
+  const m = ATLAS && ATLAS[src]; if (!m) return loadImgRaw(src);
+  const [sh, x, y, w, h] = m; loadAsk++;
+  const p = SHEETS[sh] || (SHEETS[sh] = loadImgRaw('assets/_atlas/' + sh));
+  return p.then(S => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(S, x, y, w, h, 0, 0, w, h); loadDone++;
+    const L = document.getElementById('load'); if (L && L.style.display !== 'none' && loadDone % 200 === 0) L.textContent = `얼음 지옥을 녹이는 중… ${loadDone} / ${loadAsk}`; return c; });
+}
+function tint(img, col) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in';
+  g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c;
+}
+async function loadAll() {
+  const jobs = [];
+  for (const n of Object.keys(DATA.sprites)) {
+    SPR[n] = { ...DATA.sprites[n], clips: {} };
+    if (SPR[n].views) {   // 8방향 적(리카온) — 방향마다 장 · 기준점
+      SPR[n].vclips = {};
+      for (const [v, va] of Object.entries(SPR[n].views)) { SPR[n].vclips[v] = {};
+        for (const [clip, k] of Object.entries(DATA.clips)) { SPR[n].vclips[v][clip] = new Array(k);
+          for (let i = 0; i < k; i++) jobs.push(loadImg(`assets/${SPR[n].dir}/${clip}_${v}_${String(i).padStart(2, '0')}.png`).then(img => {
+            SPR[n].vclips[v][clip][i] = { img, cx: va.cx, fy: va.fy, white: tint(img, '#ffffff'), red: tint(img, '#ff4040') }; })); } }
+      continue;
+    }
+    for (const [clip, k] of Object.entries(DATA.clips)) {
+      SPR[n].clips[clip] = new Array(k);
+      for (let i = 0; i < k; i++) {
+        const f = `assets/${SPR[n].dir || n}/${clip}_${String(i).padStart(2, '0')}.png`;
+        jobs.push(loadImg(f).then(img => { SPR[n].clips[clip][i] = { img, white: tint(img, '#ffffff'), red: tint(img, '#ff4040') }; }));
+      }
+    }
+  }
+  for (const v of ['front', 'back']) jobs.push(loadImg(`assets/hero_h/${v}.png`).then(img => {
+    HERO[v] = { ...DATA.heroArt[v], img, white: tint(img, '#ffffff'), red: tint(img, '#ff4040'), line: outline(img, DATA.heroArt.outlineCol) }; }));
+  // B-30 몸 · 장비 층 — 무기마다 «뒤 층 → 몸 → 앞 층»을 겹친 장은 다 불러온 뒤 한 번 만든다(buildHeroSets · 맨손 = 몸만)
+  for (const v of Object.keys(DATA.heroL.views)) { HEROL_RAW[v] = {};
+    for (const [clip, c] of Object.entries(DATA.heroB.clips)) { HEROL_RAW[v][clip] = [];
+      for (let i = 0; i < c.ms.length; i++) { const e = { w: {} }; HEROL_RAW[v][clip].push(e); const nm = `${clip}_${v}_${String(i).padStart(2, '0')}`;
+        e.src = `assets/hero_l/body/${nm}.png`; jobs.push(loadImg(e.src).then(img => { e.body = img; }));
+        for (const w of DATA.heroL.weapons) { e.w[w] = {}; if (!HERO_FIRST.includes(w)) continue; for (const sd of ['f', 'b']) jobs.push(loadImg(`assets/hero_l/${w}/${nm}_${sd}.png`).then(img => { e.w[w][sd] = img; })); } } } }
+  if (USE_WORLD) jobs.push((async () => {   // 설산 맵(B-24) — 미리 구운 한 장 + 걷기 지도 · 🔄 B-50 맵 여러 장(fetchMap · applyMap) — 첫 장만 기다리고 나머지는 게임이 돈 뒤 뒤에서
+    await fetchMap(DATA.zone1.start); applyMap(0);
+    const pm = await fetch('assets/world/props/meta.json').then(r => r.json());   // 소품(따로 세우는 그림 · 발 높이 정렬)
+    await Promise.all(Object.entries(pm).map(([k, m]) => loadImg(`assets/world/props/${k}.png`).then(img => { PROPIMG[k] = { ...m, img }; }))); })());
+  jobs.push(loadImg('assets/floor/ice_c3.png').then(img => { FLOORIMG = img; }));
+  // 시작 장면(B-21) — 누웠다 일어나기 · 둘러보기 · 절벽 조각 · 나무
+  const IM = DATA.intro.hero;
+  for (const [k, n] of Object.entries(IM.n)) { INTROIMG[k] = new Array(n);
+    for (let i = 0; i < n; i++) jobs.push(loadImg(`assets/intro/hero_${k}_${String(i).padStart(2, '0')}.png`).then(img => {
+      INTROIMG[k][i] = { cx: IM.cx, fy: IM.fy, img, white: tint(img, '#ffffff'), red: tint(img, '#ff4040'), line: outline(img, DATA.heroArt.outlineCol) }; })); }
+  for (const k of ['rockface', 'abyss', 'tree', 'sword']) jobs.push(loadImg(`assets/intro/${k}.png`).then(img => { INTROIMG[k] = img; }));
+  await Promise.all(jobs);
+  buildHeroSets();
+}
+const HERO = {}, HEROW = {}, HEROL_RAW = {}, INTROIMG = {};
+// 🔄 2026-12-02 밤 QA — 처음엔 식칼 층만 받는다(B-43 이후 식칼만 손에 든다 · 검 층 1,136장이 공개 주소 로딩을 늘렸다) · 나머지는 시작 뒤 뒤에서(loadLaterWeapons)
+const HERO_FIRST = ['knife'];
+async function loadLaterWeapons() {
+  for (const w of DATA.heroL.weapons) { if (HERO_FIRST.includes(w)) continue; const jobs = [];
+    for (const cl of Object.values(HEROL_RAW)) for (const fl of Object.values(cl)) fl.forEach((e, i) => { for (const sd of ['f', 'b']) jobs.push(loadImg(e.src.replace('/body/', `/${w}/`).replace('.png', `_${sd}.png`)).then(img => { e.w[w][sd] = img; })); });
+    try { await Promise.all(jobs); buildHeroSets([w]); } catch (err) { console.warn('뒤에서 받는 무기 층 실패', w, err); } }
+}
+function buildHeroSets(keys) {   // B-30 — 무기마다 겹친 장(none = 맨손 · 몸만)
+  for (const key of keys || ['none', ...HERO_FIRST]) { const S = HEROW[key] = {};
+    for (const [v, cl] of Object.entries(HEROL_RAW)) { S[v] = {};
+      for (const [clip, fl] of Object.entries(cl)) S[v][clip] = fl.map(e => {
+        const c = document.createElement('canvas'); c.width = e.body.width; c.height = e.body.height; const g = c.getContext('2d');
+        if (key !== 'none') g.drawImage(e.w[key].b, 0, 0);
+        g.drawImage(e.body, 0, 0);
+        if (key !== 'none') g.drawImage(e.w[key].f, 0, 0);
+        return { ...DATA.heroL.views[v], img: c, white: tint(c, '#ffffff'), red: tint(c, '#ff4040'), line: outline(c, DATA.heroArt.outlineCol) }; }); } }
+}
+let FLOORIMG = null;
+const heroArt = () => { const w = equip.weapon; return !w ? 'none' : w.bound ? 'knife' : (w.art || 'sword'); };   // 끼운 무기의 그림 이름
+// 설산 맵(B-24) — 봇 · ?rift(옛 환생 던전)에서는 끈다
+const USE_WORLD = !BOT && !Q.has('rift'); let WORLD = null, WORLDIMG = null, WALK = null, WW = 0, WH = 0, worldProps = [], PROPIMG = {};
+// 🆕 B-62 자연 소품 그림자 — 눈 원판을 뺐다(물건이 원판 위에 떠 보였다) · 나무처럼 밑동에 작게 · 눈더미(drift)는 자기가 바닥
+const PROPSHADOW = { rock_big: 30, rocks: 24, stump: 12, log: 32, shrub: 10 };
+// B-50 — 맵 그림 · 걷기 지도(4칸마다 한 칸 · 0 낭떠러지 · 1~ 단 · 200+k 비탈 · 255 절벽면)를 맵마다 한 번 읽어 둔다
+const MAPC = {}; let mapIdx = 0, mapBusy = false, runMaps = [];   // MAPC = 그림 담아 둔 것(폴더별) · runMaps = 이번 판의 맵 차례(B-51)
+function rollRun() {   // B-51 — 처음 · 통에서 draws 장 · 끝
+  const Z = DATA.zone1, bag = Z.pool.slice(), mid = [];
+  for (let k = 0; k < Z.draws && bag.length; k++) mid.push(bag.splice(Math.floor(rnd() * bag.length), 1)[0]);
+  runMaps = [Z.start, ...mid, Z.boss];
+  (async () => { for (const m of runMaps) await fetchMap(m).catch(() => {}); })();   // 이번 판의 맵 — 뒤에서 하나씩
+}
+async function fetchMap(m) {
+  if (MAPC[m.dir]) return MAPC[m.dir];
+  const dir = m.dir, json = await fetch(`${dir}/world.json`).then(r => r.json());
+  const [img, wk] = await Promise.all([loadImg(`${dir}/world.png`), loadImg(`${dir}/walk.png`)]);
+  const c = document.createElement('canvas'); c.width = wk.width; c.height = wk.height; const g = c.getContext('2d'); g.drawImage(wk, 0, 0);
+  const d = g.getImageData(0, 0, wk.width, wk.height).data, walk = new Uint8Array(wk.width * wk.height);
+  for (let k = 0; k < walk.length; k++) walk[k] = d[k * 4];
+  return (MAPC[m.dir] = { json, img, walk, ww: wk.width, wh: wk.height });
+}
+// 🆕 2026-12-04 — 길 첫 점에서 걸어서 닿는 칸(단 · 비탈 규칙 = canStand) · 무리는 여기에만 세운다
+//   얼음 기둥 들판의 무리 자리 하나가 내려올 길이 없는 기둥 꼭대기였다(닿지 못하는 적)
+let REACH = null;
+function floodWalk(x0, y0) { const N = WW * WH, seen = new Uint8Array(N), q = new Int32Array(N); let h = 0, t = 0; const s0 = (y0 >> 2) * WW + (x0 >> 2); seen[s0] = 1; q[t++] = s0;
+  const ok = (a, b) => { if (b === 0 || b === 255) return false; if (a === b) return true; if (a < 200 && b < 200) return false; if (b >= 200 && a < 200) return a === b - 200 || a === b - 201; if (a >= 200 && b < 200) return b === a - 200 || b === a - 201; return Math.abs(a - b) <= 1; };
+  while (h < t) { const c = q[h++], cx = c % WW, cy = (c / WW) | 0, a = WALK[c]; for (let d = 0; d < 4; d++) { const nx = cx + (d === 0 ? 1 : d === 1 ? -1 : 0), ny = cy + (d === 2 ? 1 : d === 3 ? -1 : 0); if (nx < 0 || ny < 0 || nx >= WW || ny >= WH) continue; const n = ny * WW + nx; if (seen[n] || !ok(a, WALK[n])) continue; seen[n] = 1; q[t++] = n; } }
+  return seen; }
+const reachAt = (x, y) => { if (!REACH) return true; const cx = x >> 2, cy = y >> 2; return cx >= 0 && cy >= 0 && cx < WW && cy < WH && !!REACH[cy * WW + cx]; };
+// 🆕 2026-12-05 막힌 적의 길 — 주인공 칸에서 걷기 지도(단 · 비탈 규칙 = floodWalk 와 같은 ok)를 따라 거리를 잰다 · 벽 · 단에 막힌 적만 이 거리가 줄어드는 쪽으로 돈다(QA 3차 — 다른 단의 적이 벽에 대고 영영 안 왔다)
+let FLOW = null, flowAt = -1, flowCell = -1;
+function flowField() { if (!WALK) return null; const N = WW * WH, hc = (clamp(hero.y, 0, WH * 4 - 1) >> 2) * WW + (clamp(hero.x, 0, WW * 4 - 1) >> 2);
+  if (FLOW && FLOW.length === N && hc === flowCell && time - flowAt < 0.5) return FLOW;
+  if (!FLOW || FLOW.length !== N) FLOW = new Int32Array(N); FLOW.fill(-1); flowCell = hc; flowAt = time;
+  const ok = (a, b) => { if (b === 0 || b === 255) return false; if (a === b) return true; if (a < 200 && b < 200) return false; if (b >= 200 && a < 200) return a === b - 200 || a === b - 201; if (a >= 200 && b < 200) return b === a - 200 || b === a - 201; return Math.abs(a - b) <= 1; };
+  const q = new Int32Array(N); let h = 0, t = 0; FLOW[hc] = 0; q[t++] = hc;
+  while (h < t) { const c = q[h++], cx = c % WW, cy = (c / WW) | 0, b = WALK[c]; for (let d = 0; d < 4; d++) { const nx = cx + (d === 0 ? 1 : d === 1 ? -1 : 0), ny = cy + (d === 2 ? 1 : d === 3 ? -1 : 0); if (nx < 0 || ny < 0 || nx >= WW || ny >= WH) continue; const n = ny * WW + nx; if (FLOW[n] >= 0 || !ok(WALK[n], b)) continue; FLOW[n] = FLOW[c] + 1; q[t++] = n; } }
+  return FLOW; }
+function flowDir(e) { const F = flowField(); if (!F) return null; const cx = clamp(e.x >> 2, 0, WW - 1), cy = clamp(e.y >> 2, 0, WH - 1), here = F[cy * WW + cx]; let best = here >= 0 ? here : 1e9, bx = 0, by = 0;
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; for (const r of [3, 6]) { const nx = cx + Math.round(Math.cos(a) * r), ny = cy + Math.round(Math.sin(a) * r); if (nx < 0 || ny < 0 || nx >= WW || ny >= WH) continue; const v = F[ny * WW + nx]; if (v >= 0 && v < best) { best = v; bx = Math.cos(a); by = Math.sin(a); } } }
+  return bx || by ? [bx, by] : null; }
+function applyMap(i) {
+  const c = MAPC[(i === 0 ? DATA.zone1.start : runMaps[i]).dir]; mapIdx = i; WORLD = c.json; WORLDIMG = c.img; WALK = c.walk; WW = c.ww; WH = c.wh;
+  WORLD_ARENA = { w: WORLD.w, h: WORLD.h, wall: 0 }; FLOW = null;   // 맵이 바뀌면 길 거리를 다시 잰다(같은 크기 맵이 많다)
+  if (!c.reach) c.reach = floodWalk(WORLD.path[0][0], WORLD.path[0][1]); REACH = c.reach;
+  if (i === 0) { const [ox, oy] = IO();   // 1-1 만 시작 장면 나무 · 절벽 끝 바위(B-40 아래 길의 표지 · 🔄 B-62 판결 팻말 → 작은 바위 무리)
+    worldProps = [{ kind: 'tree', x: DATA.intro.tree.x + ox, y: DATA.intro.tree.y + oy }, { kind: 'rocks', x: DATA.intro.edge.x + 82 + ox, y: DATA.intro.edge.y + 6 + oy }, ...(WORLD.props || [])]; }
+  else worldProps = [...(WORLD.props || [])];
+}
+const mapExit = () => { const P = WORLD.path[WORLD.path.length - 1]; return { x: P[0], y: P[1] }; };
+function openExit() { if (!(runMaps[mapIdx] || {}).boss && runMaps[mapIdx + 1] && !portal) { const ex = mapExit(); portal = { x: ex.x, y: ex.y, t: 0, map: true }; banner('길이 열렸다 — 길 끝에서 다음 맵으로', '#9fe3ff'); } }   // B-50
+// 🆕 B-67 화로 자리 — 길 끝(출구)에서 길을 따라 90칸 앞 · 같은 단 · 안 되면 더 앞으로
+function brazierSpot() {   // 🔄 2026-12-05 소품(쇠사슬 말뚝 · 바위)에서 90 칸 떨어진 자리만 — 죽은 숲 · 얼음섬에서 말뚝과 겹쳐 섰다(밤 화면 훑기)
+  const P = WORLD.path, n = P.length, E = P[n - 1], v0 = walkAt(E[0], E[1]);
+  for (const d of [90, 130, 60, 170]) { let rest = d, x = E[0], y = E[1]; for (let i = n - 1; i > 0 && rest > 0; i--) { const [ax, ay] = P[i], [bx, by] = P[i - 1], L = Math.hypot(bx - ax, by - ay) || 1, t = Math.min(1, rest / L); x = ax + (bx - ax) * t; y = ay + (by - ay) * t; rest -= L; }
+    for (const [ox, oy] of [[50, 0], [-50, 0], [0, 30], [0, 0]]) { const v = walkAt(x + ox, y + oy); if (v > 0 && v < 200 && v === walkAt(x + ox + 14, y + oy) && v === walkAt(x + ox - 14, y + oy) && Math.hypot(x + ox - E[0], y + oy - E[1]) > 50 && !worldProps.some(q => Math.hypot(q.x - x - ox, q.y - y - oy) < 90)) return { x: Math.round(x + ox), y: Math.round(y + oy) }; } }
+  return { x: E[0] - 60, y: E[1] }; }   // 나가는 곳 = 길 끝 · 🔴 굽는 도구의 exit 점(길 끝 50칸 위)은 벽 안이라 닿지 못했다(QA 연결부 봇이 1-2 끝에서 10분 서 있었다 · 2026-12-03)
+async function goNextMap() {   // B-50 — 어두워졌다 밝아짐 + 맵 이름 띠 · 힘 · 레벨 · 체력은 이어진다
+  if (mapBusy) return; mapBusy = true; portal = null; const ni = mapIdx + 1;
+  $('fade').style.opacity = 1;
+  try { await Promise.all([fetchMap(runMaps[ni]), new Promise(r => setTimeout(r, 650))]); }
+  catch (err) { mapBusy = false; $('fade').style.opacity = 0; portal = { ...mapExit(), t: 0, map: true }; banner('다음 맵을 못 읽었다 — 문에 다시 들어가 본다', '#ff9a8a'); return; }   // 🔄 못 읽으면 검은 화면 · 무적에 갇혔다(리뷰)
+  applyMap(ni); DATA.arena = WORLD_ARENA; FLOOR = WORLDIMG;
+  enemies = []; projs = []; fx = []; parts = []; nums = []; altars = []; globes = []; drops = []; offerOpen = null; hprojs = []; zones = []; timed = []; iceFloors = [];   /* 🔄 2026-12-04 B-57 — 옛 맵의 식칼 · 소용돌이 · 가시가 새 맵 같은 좌표에 남던 것 */  $('offer').style.display = 'none';
+  const e0 = WORLD.entry || { x: WORLD.path[0][0], y: WORLD.path[0][1] };
+  hero.x = e0.x; hero.y = e0.y; hero.lv = undefined; keepIn(hero); hero.best = 0;   /* 🔄 들어온 칸의 단을 바로 잡는다 — 첫 프레임 스킬(그림자 걸음)이 벽 칸을 «새 단»으로 받았다 */ hero.ang = -Math.PI / 4; hero.dashT = 0; hero.atkT = 0;
+  if (typeof botThink === 'function') botThink.wi = 0;   // QA 연결부 설산 봇의 길 점
+  spawnWorld(); $('fade').style.opacity = 0; mapBusy = false;
+  banner(`${DATA.zone1.name} · ${ni + 1}/${runMaps.length} ${runMaps[ni].name}`, '#9fd3ff');
+}
+const walkAt = (x, y) => { const cx = x >> 2, cy = y >> 2; return cx < 0 || cy < 0 || cx >= WW || cy >= WH ? 0 : WALK[cy * WW + cx]; };
+function canStand(o, v, cur) {   // o.lv = 지금 단 · 같은 단 · 비탈(→k)과 그 위아래 단만
+  if (v === 0 || v === 255) return false;
+  if (v >= 200) { const k = v - 200; return o.lv === k || o.lv === k - 1; }
+  if (v === o.lv) return true;
+  return cur >= 200 && (v === cur - 200 || v === cur - 201);
+}
+const IO = () => WORLD ? WORLD.offset : [0, 0];   // 시작 장면 좌표 → 맵 좌표
+let USE_B = !Q.has('canon');   // B안 동작 도트 — 기본 켬 · B 키로 정본 정지 그림과 비교
+let OUTLINE = !Q.has('nooutline');   // 밝은 테두리 — 사용자 승인 2026-12-01(«ㄱㄱㄱ») 으로 기본 켬 · O 키로 끈 모습과 비교
+function outline(img, col) {   // 실루엣 바깥 1칸을 칠한 캔버스(그림 크기 +2)
+  const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+  const g = c.getContext('2d'); g.drawImage(img, 1, 1); const a = g.getImageData(0, 0, w + 2, h + 2).data;
+  const o = g.createImageData(w + 2, h + 2), on = (x, y) => x >= 0 && y >= 0 && x < w + 2 && y < h + 2 && a[(y * (w + 2) + x) * 4 + 3] > 0;
+  const rgb = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16));
+  for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 2; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) {
+    const k = (y * (w + 2) + x) * 4; o.data[k] = rgb[0]; o.data[k + 1] = rgb[1]; o.data[k + 2] = rgb[2]; o.data[k + 3] = 255; }
+  g.clearRect(0, 0, w + 2, h + 2); g.putImageData(o, 0, 0); return c;
+}
+
+// ─── 바닥(코드로 그린 얼음 지옥) ──────────────────────────────────
+let FLOOR;
+function makeFloor() {
+  const { w, h, wall } = DATA.arena;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const s0 = seed; seed = 7771;
+  // 🔄 2026-12-02 바닥 = 로컬 생성 원화를 칸으로 접은 이음매 없는 타일(형 «코드 느낌이 아니라» · art_pixel_background.md §5-4)
+  //   만든 도구 = Studio/projects/ProjectH/resources/art/compose/floor/fold_floor.py · 주소 ?codefloor(내 PC) = 옛 코드 바닥과 비교
+  if (FLOORIMG && !Q.has('codefloor')) { g.fillStyle = g.createPattern(FLOORIMG, 'repeat'); g.fillRect(0, 0, w, h); }
+  else {
+  g.fillStyle = '#1a2838'; g.fillRect(0, 0, w, h);
+  const T = 32, pal = ['#1c2b3c', '#1a293a', '#1e2f41', '#192636'];
+  for (let ty = 0; ty < h; ty += T) for (let tx = 0; tx < w; tx += T) {
+    g.fillStyle = pick(pal); g.fillRect(tx, ty, T, T);
+  }
+  // 얼음 속에 갇힌 그림자(코키토스의 죄인들) — 어두운 덩어리를 점묘로
+  for (let k = 0; k < 70; k++) {
+    const cx = R(wall, w - wall), cy = R(wall, h - wall), rx = R(10, 26), ry = rx * R(0.45, 0.8);
+    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+      const d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+      if (d > 1) continue;
+      if (d > 0.6 && ((x + y) & 1)) continue;          // 가장자리 디더
+      g.fillStyle = d < 0.35 ? '#111b27' : '#152232'; g.fillRect(Math.round(cx + x), Math.round(cy + y), 1, 1);
+    }
+  }
+  // 금(갈라진 얼음)
+  g.fillStyle = '#122030';
+  for (let k = 0; k < 260; k++) {
+    let x = R(wall, w - wall), y = R(wall, h - wall); const len = RI(8, 40); let dx = pick([-1, 1]), dy = pick([-1, 0, 1]);
+    for (let i = 0; i < len; i++) { g.fillRect(Math.round(x), Math.round(y), 1, 1); x += dx; y += dy; if (rnd() < 0.3) dy = pick([-1, 0, 1]); }
+  }
+  // 서리 · 반짝임
+  for (let k = 0; k < 2200; k++) { g.fillStyle = rnd() < 0.85 ? '#2a4258' : '#5d86a6'; g.fillRect(RI(0, w), RI(0, h), 1, 1); }
+  for (let k = 0; k < 120; k++) { g.fillStyle = '#9cc6e0'; const x = RI(0, w), y = RI(0, h); g.fillRect(x, y, 1, 1); g.fillStyle = '#4f7896'; g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1); }
+  // 얼음 결정(장식 · 충돌 없음)
+  for (let k = 0; k < 45; k++) {
+    const x = Math.round(R(wall + 20, w - wall - 20)), y = Math.round(R(wall + 20, h - wall - 20)), hh = RI(6, 14);
+    for (let i = 0; i < hh; i++) { const ww = Math.max(1, Math.round((hh - i) / 3)); g.fillStyle = i < 2 ? '#2b4560' : (i % 3 ? '#7fb2d6' : '#cfe8f7'); g.fillRect(x - (ww >> 1), y - i, ww, 1); }
+    g.fillStyle = '#7fb2d6'; g.fillRect(x - 5, y - 2, 2, 2); g.fillRect(x + 4, y - 3, 2, 3);
+  }
+  }
+  // 벽(검은 바위 + 고드름 이빨)
+  g.fillStyle = '#0a0f16';
+  g.fillRect(0, 0, w, wall); g.fillRect(0, h - wall, w, wall); g.fillRect(0, 0, wall, h); g.fillRect(w - wall, 0, wall, h);
+  for (let x = wall; x < w - wall; x += 6) { const t = RI(3, 12); for (let i = 0; i < t; i++) { g.fillStyle = i < t - 2 ? '#365a78' : '#9cc6e0'; g.fillRect(x + (i >> 2), wall + i, Math.max(1, 3 - (i >> 2)), 1); } }
+  for (let x = wall; x < w - wall; x += 7) { g.fillStyle = '#1c2d3f'; g.fillRect(x, h - wall - 2, 5, 2); }
+  for (let y = wall; y < h - wall; y += 5) { g.fillStyle = '#16253a'; g.fillRect(wall, y, 2, 3); g.fillRect(w - wall - 2, y, 2, 3); }
+  seed = s0;
+  return c;
+}
+
+// ─── 아이템 아이콘(코드 도트) ─────────────────────────────────────
+const ICON = {};
+function iconPixels(slot) {   // 12x12 — '#' = 본색 · 'o' = 어두운색 · '+' = 밝은색
+  return {
+    weapon: ['..........o+', '.........o+o', '........o+o.', '.......o+o..', '......o+o...', '.....o+o....', '..o.o+o.....', '...o#o......', '...#o.......', '..#.#o......', '.#....o.....', 'o...........'],
+    armor:  ['............', '..oo....oo..', '.o##o..o##o.', '.o###oo###o.', '.o########o.', '..o##++##o..', '..o#####+o..', '..o######o..', '..o######o..', '...o####o...', '....oooo....', '............'],
+    ring:   ['............', '.....++.....', '....+##+....', '.....oo.....', '...oo..oo...', '..o......o..', '..o......o..', '..o......o..', '...oo..oo...', '....oooo....', '............', '............'],
+    amulet: ['o..........o', '.o........o.', '..o......o..', '...o....o...', '....o..o....', '.....oo.....', '....o##o....', '...o#++#o...', '...o####o...', '....o##o....', '.....oo.....', '............'],
+  }[slot];
+}
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const m = v => clamp(Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1)), 0, 255); return `rgb(${m(r)},${m(g)},${m(b)})`; }
+// B-29 그림 아이콘(32칸 · assets/icons/) — 가방 · 기술 칸. 땅에 떨어진 것은 옛 12칸 아이콘(등급 색)
+const IMGICON = {}; for (const k of ['weapon', 'dagger', 'knife', 'armor', 'ring', 'amulet', 'slash', 'whirl', 'dash']) IMGICON[k] = `assets/icons/${k}.png`;
+function makeIcons() {
+  for (const slot of Object.keys(DATA.bases)) DATA.loot.rarity.forEach((ra, i) => {
+    const c = document.createElement('canvas'); c.width = 12; c.height = 12; const g = c.getContext('2d');
+    iconPixels(slot).forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === '.') return; g.fillStyle = ch === '#' ? ra.col : ch === 'o' ? shade(ra.col, 0.45) : shade(ra.col, 1.6); g.fillRect(x, y, 1, 1);
+    }));
+    ICON[slot + i] = c; ICON[slot + i + 'url'] = c.toDataURL();
+  });
+}
+
+// ─── 상태 ─────────────────────────────────────────────────────────
+let hero, enemies, drops, globes, fx, parts, projs, nums, portal;
+let riftLv = 1, bestLv = 1, progress = 0, guardian = null, cleared = false, spawnT = 0;
+let pLevel = 1, xp = 0, bag = [], mats = 0, equip = {};
+let hitstop = 0, shake = 0, paused = false, invOpen = false, dead = false, time = 0, deadT = 0;
+let itemId = 1;
+const keys = new Set(); let mouse = { x: 0, y: 0, l: false, r: false };
+// 🔄 B-58 눈 세 겹 — 먼 · 가운데 · 가까운(크기 칸 · 떨어지는 빠르기 화면/초 · 투명 · 카메라에 밀리는 정도) · 화면을 가리지 않게 개수 · 투명에 한도
+//   Math.random(화면 장식 — 게임 씨앗(rnd)을 쓰지 않는다 · QA 결정성에 안 끼게)
+const SNOWL = [{ n: 110, px: 1, fall: 0.035, a: 0.55, par: 0.25 }, { n: 45, px: 2, fall: 0.06, a: 0.75, par: 0.55 }, { n: 14, px: 3, fall: 0.1, a: 0.9, par: 1 }];   // px = 게임 칸(화면 = 칸 × zoom)
+const snow = SNOWL.flatMap((L, li) => Array.from({ length: L.n }, () => ({ x: Math.random(), y: Math.random(), l: li, ph: Math.random() * 6.28, v: 0.75 + Math.random() * 0.5 })));
+let snowT = null, snowCam = null, gust = 0, gustT = 4;
+
+function xpNeed(l) { return Math.round(DATA.level.xpBase * Math.pow(DATA.level.xpGrow, l - 1)); }
+
+// ─── 아이템 ───────────────────────────────────────────────────────
+function rollRarity(boost) {
+  const ws = DATA.loot.rarity.map((r, i) => r.w * (boost && i === 0 ? 0 : 1) * (boost && i === 3 ? 3 : 1) + (i === 3 ? DATA.loot.legendPerLevel * (riftLv - 1) : 0));
+  let t = rnd() * ws.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < ws.length; i++) { if ((t -= ws[i]) < 0) return i; }
+  return 0;
+}
+function makeItem(slot, rarity) {
+  const ilvl = riftLv + Math.floor(pLevel / 2), sc = 1 + DATA.loot.ilvlScale * (ilvl - 1), b = DATA.bases[slot];
+  const it = { id: itemId++, slot, rarity, ilvl, name: pick(b.names), base: {}, aff: [], uq: null };
+  if (slot === 'weapon') { it.base.min = Math.round(b.dmg[0] * sc * R(0.9, 1.1)); it.base.max = Math.round(b.dmg[1] * sc * R(0.9, 1.1)); }
+  if (slot === 'armor') { it.base.life = Math.round(b.life * sc * R(0.9, 1.1)); it.base.dr = b.dr; }
+  const [a0, a1] = DATA.loot.rarity[rarity].aff, n = RI(a0, a1);
+  const pool = DATA.affixes.filter(a => a[2].includes(slot));
+  for (let k = 0; k < n && pool.length; k++) {
+    const a = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
+    let v = R(a[3], a[4]) * (a[5] ? sc : 1) * (rarity === 3 ? 1.25 : 1); v = Math.max(1, Math.round(v));
+    it.aff.push({ id: a[0], v });
+  }
+  if (rarity === 3) { const u = pick(DATA.uniques); it.uq = u[0]; it.name = `${u[1]}의 ${it.name}`; }
+  return it;
+}
+function affText(a) { const d = DATA.affixes.find(x => x[0] === a.id); return d[1].replace('%v', a.v); }
+function spawnDrop(x, y, item, spread = 18) {
+  drops.push({ item, x: x + R(-spread, spread), y: y + R(-spread * 0.6, spread * 0.6), z: 0, vz: R(70, 120), t: 0 });
+}
+
+// ─── 능력치 ───────────────────────────────────────────────────────
+function calcStats(eq = equip, lv = pLevel) {
+  const H0 = DATA.hero, s = { min: 2, max: 4, dmgFlat: 0, dmgPct: (lv - 1) * DATA.level.dmgPctPer, atkSpd: 0, crit: H0.crit, critDmg: 0,
+    life: H0.hp + (lv - 1) * DATA.level.hpPer, lifeSteal: 0, move: 0, area: 0, dr: 0, chargeRate: 0, cdr: 0, uq: new Set() };
+  for (const it of Object.values(eq)) {
+    if (!it) continue;
+    if (it.slot === 'weapon') { s.min = it.base.min; s.max = it.base.max; }
+    if (it.slot === 'armor') { s.life += it.base.life; s.dr += it.base.dr; }
+    for (const a of it.aff) s[a.id] += a.v;
+    if (it.uq) s.uq.add(it.uq);
+  }
+  for (const id of (typeof boons === 'undefined' ? [] : boons)) { const b = DATA.offer.powers.find(p => p.id === id); if (!b) continue;   // P-15 공양
+    if (b.uq) s.uq.add(b.uq); if (b.mod) for (const k in b.mod) s[k] += b.mod[k]; }
+  s.min += s.dmgFlat; s.max += s.dmgFlat;
+  s.dr = Math.min(60, s.dr); s.crit = Math.min(75, s.crit);
+  s.aps = H0.atkPerSec * (1 + s.atkSpd / 100);
+  s.speed = H0.speed * (1 + s.move / 100);
+  s.critMul = (H0.critMul + s.critDmg) / 100;
+  s.dps = (s.min + s.max) / 2 * (1 + s.dmgPct / 100) * s.aps * (1 + s.crit / 100 * (s.critMul - 1));
+  return s;
+}
+let ST = null, boons = [], altars = [], offerOpen = null, offerSeen = false, iceFloors = [];   // B-68 iceFloors = 물집 얼음 판   // P-15 — 받은 공양 · 땅의 공양상 · 고르는 중
+function restat() { const oldMax = ST ? ST.life : 0; ST = calcStats(); if (hero && ST.life > oldMax) hero.hp += ST.life - oldMax; if (hero) hero.hp = Math.min(hero.hp, ST.life); }
+
+// ─── 생성 ─────────────────────────────────────────────────────────
+function mkHero() {
+  const { w, h } = DATA.arena;
+  const o = { kind: 'hero', x: w / 2, y: h / 2, r: DATA.hero.r, face: 1, up: false, hp: ST.life, dashN: DATA.hero.dashCharges, dashRe: 0, dashGapT: 0, heavyN: DATA.hero.heavy.charges, heavyRe: 0,
+    atkT: 0, atkDur: 0.4, atkHit: true, aim: 0, dashT: 0, dashCd: 0, dashDir: [1, 0], dashHit: new Set(), inv: 0, flash: 0, hurt: 0,
+    whirlCd: 0, anim: 0, moving: false, echoT: -1,
+    slots: DATA.testSkills ? DATA.testSkills[testSet % DATA.testSkills.length].slice() : ['whirl', null, null, null], scd: [0, 0, 0, 0], slv: null };   // 시험판이면 칸이 다 찬 채로
+  o.slv = Object.fromEntries(o.slots.filter(Boolean).map(id => [id, 1])); return o;
+}
+function mkEnemy(type, x, y, guard = false) {
+  const d = DATA.enemies[type], m = Math.pow(DATA.rift.hpMul, riftLv - 1), dm = Math.pow(DATA.rift.dmgMul, riftLv - 1);
+  // tempo = 걸음 박자 · 빠르기 개체차(🔸 ±15% — 같은 걷기 그림이 한 박자로 움직이던 것 · 근본 해결은 종류마다 다른 걷기 클립 ⏳)
+  return { kind: type, x, y, r: d.r, hp: d.hp * m, maxHp: d.hp * m, dmg: d.dmg * dm, d, face: -1, state: 'chase', st: 0, cd: R(0.5, 2), tempo: R(0.85, 1.18), sway: R(0, 6.28),
+    kbx: 0, kby: 0, flash: 0, anim: R(0, 1), dead: false, deadT: 0, guard, moving: false };
+}
+let WORLD_ARENA = null;
+function resetLevel() {
+  enemies = []; drops = []; globes = []; fx = []; parts = []; projs = []; nums = []; portal = null; hprojs = []; zones = []; timed = [];
+  progress = 0; guardian = null; cleared = false; spawnT = 0; dead = false; boons = []; altars = []; iceFloors = []; offerOpen = null; $('offer').style.display = 'none'; $('boons').style.display = 'none';   // P-15 — 판이 끝나면 공양도 사라진다
+  if (WORLD) { rollRun(); if (mapIdx !== 0) applyMap(0); }   // B-50 — 죽으면(판이 끝나면) 1-1 절벽 나무 아래(B-40) · B-51 맵을 다시 뽑는다
+  if (WORLD && !intro) { DATA.arena = WORLD_ARENA; FLOOR = WORLDIMG; }
+  hero = mkHero(); restat(); hero.hp = ST.life; renderSkills();   // B-57 칸은 판마다 처음으로
+  if (WORLD && DATA.arena === WORLD_ARENA) {   // 다시 깨어난다 — 시작 대지 나무 아래(B-16 · B-24)
+    const [ox, oy] = IO(); hero.x = DATA.intro.heroStart.x + ox; hero.y = DATA.intro.heroStart.y + oy; hero.ang = Math.PI / 4;
+    if (!intro) spawnWorld();
+  }
+  $('dead').style.display = 'none';
+}
+// 설산 맵의 무리 — 길을 따라 놓인 자리마다(잠들어 있다 · 가까이 가면 깬다) · 꼭대기 = 수호자
+function spawnWorld() {
+  const W0 = WORLD, P = W0.packs, n = P.length;
+  const E = Object.assign({ step: 1, size: [3, 5], spread: 50, split: 1, side: 0, scatter: 0 }, (runMaps[mapIdx] || DATA.zone1.start).enc || {});   // B-52
+  const step = Math.max(1, Math.ceil(n / (DATA.zone1.maxPacks || n)));   // 🆕 B-66 무리는 많아야 넷 · 🔄 2026-12-05 맵마다 step(옛 큰 맵의 건너뛰기)은 안 쓴다 — 호수 · 얼음섬이 무리 둘 · 정예 0 이 됐다(QA 담당)
+  const use = []; for (let i = n - 1; i >= 0; i -= step) use.unshift(i);   // 끝 자리(= 공양 무리 · B-49)는 늘 쓴다
+  const cand = use.filter((i, k) => k > 0 && i !== n - 1), isBoss = !!(runMaps[mapIdx] || {}).boss;   // B-56 정예 자리 — 처음 · 끝 무리 빼고 판마다 뽑는다
+  let eliteAt = DATA.elite && !isBoss && cand.length ? cand[Math.floor(rnd() * cand.length)] : -1;
+  use.forEach(i => { const p = P[i];
+    const t = i / Math.max(1, n - 1), pool = t < 0.34 ? ['goblin', 'goblin', 'skel'] : t < 0.67 ? ['goblin', 'skel', 'skel', 'chief', 'ox'] : ['skel', 'skel', 'chief', 'ox'];   // 🔄 B-64 옥졸은 중턱부터
+    const a = P[Math.min(i + 1, n - 1)], b = P[Math.max(i - 1, 0)], dl = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const nx = -(a.y - b.y) / dl, ny = (a.x - b.x) / dl, sg = rnd() < 0.5 ? 1 : -1;   // 길에 수직 · 첫 떼가 설 쪽
+    for (let g = 0; g < E.split; g++) {
+      let off = E.side * (E.split > 1 ? (g % 2 ? -sg : sg) : 0), ox = nx * off, oy = ny * off;
+      if (E.scatter) { const ang = R(0, 6.283), rr = R(0.4, 1) * E.scatter; ox += Math.cos(ang) * rr; oy += Math.sin(ang) * rr * 0.7; }
+      let cx = p.x + ox, cy = p.y + oy;
+      const good = (x, y) => canStand({ lv: p.lv }, walkAt(x, y), 0) && reachAt(x, y);
+      for (let k = 0; k < 4 && !good(cx, cy); k++) { ox *= 0.5; oy *= 0.5; cx = p.x + ox; cy = p.y + oy; }   // 벽 · 낭떠러지 · 닿지 못하는 곳이면 길 쪽으로 당긴다
+      if (!good(cx, cy)) { cx = p.x; cy = p.y; if (!reachAt(cx, cy)) { let bd = 1e9; for (const [x, y] of W0.path) { const dd = Math.hypot(x - p.x, y - p.y); if (dd < bd && reachAt(x, y)) { bd = dd; cx = x; cy = y; } } } }
+      const m = RI(E.size[0], E.size[1]);
+      for (let k = 0; k < m; k++) { const e = mkEnemy(i === eliteAt ? 'lotus' : pick(pool), cx + R(-E.spread, E.spread), cy + R(-E.spread, E.spread) * 0.7); e.pack = i;   // 🔄 B-64 정예 = 푸른 연꽃   // P-15 — 무리를 다 치우면 공양상
+        if (i === eliteAt) { e.elite = true; e.hp *= DATA.elite.hp; e.maxHp = e.hp; e.dmg *= DATA.elite.dmg; eliteAt = -1; }   // B-56 그 무리의 첫 한 마리
+        if (!good(e.x, e.y)) { e.x = cx; e.y = cy; }
+        e.sleep = e.d.wake || 220; enemies.push(e); }   // 🔄 B-64 잠든 자는 가까이 와야 깬다
+    }
+  });
+  if (DATA.offer.fixed && !(runMaps[mapIdx] || {}).boss) { const b = brazierSpot(); altars = altars.filter(o => !o.fixed); /* 🔄 2026-12-05 맵 하나에 화로는 하나 — 판을 두 번 세우는 길이 또 생겨도 겹치지 않게 */ altars.push({ kind: 'offering', x: b.x, y: b.y, t: 0, used: false, lit: !use.length, fixed: true }); }   // 🆕 B-67 들어서면 길 끝에 꺼진 화로가 보인다
+  const boss = (runMaps[mapIdx] || {}).boss;   // B-50 — 보스는 구역의 마지막 맵 끝에만(예티 = 1-4 칼날 능선 · B-42)
+  if (boss && W0.guardian) { guardian = mkEnemy(boss, W0.guardian.x, W0.guardian.y, true); guardian.sleep = 260; enemies.push(guardian); } else guardian = null;
+  progress = 100;   // 옛 진행 막대 — 설산에서는 수호자가 처음부터 꼭대기에 있다
+}
+
+// ─── 피해 ─────────────────────────────────────────────────────────
+function rollHit(mul, target) {
+  let d = R(ST.min, ST.max) * (1 + ST.dmgPct / 100) * mul;
+  if (ST.uq.has('execute') && target && target.hp / target.maxHp <= 0.3) d *= 2;
+  const crit = rnd() < ST.crit / 100; if (crit) d *= ST.critMul;
+  return { d: Math.max(1, Math.round(d)), crit };
+}
+function hitEnemy(e, h, sx, sy) {
+  if (e.dead) return;
+  if (e.sleep) { e.sleep = 0; e.cd = 0.8; }   // 🔄 2026-12-04 맞으면 깬다 — 멀리서 스킬로 자는 적을 공짜로 잡고 · 잠든 채 밀려 절벽에 박혔다(리뷰)
+  e.hp -= h.d; e.flash = DATA.feel.flash;
+  const a = Math.atan2(e.y - sy, e.x - sx), k = DATA.feel.kb * e.d.kb * (h.crit ? 1.4 : 1);
+  e.kbx += Math.cos(a) * k; e.kby += Math.sin(a) * k;
+  if (e.state === 'wind' && e.d.interrupt) { e.state = 'chase'; e.cd = 0.3; endTele(e); }   // 맞으면 공격이 끊긴다(잠든 자 · 🔄 B-68 우는 넋 — 울음을 끊는다)
+  if (e.d.bloom && !(e.bloomCd > time) && e.hp - 0 > 0) { const B = e.d.bloom; e.bloomCd = time + B.cd; e.bloomT = B.tele; e.bx = e.x; e.by = e.y;   /* 🔄 2026-12-05 꽃잎은 원을 그린 자리에서 나간다 — 0.45초 동안 밀리고 걸어간 몸에서 나가 원 밖을 맞혔다(QA 담당) */   // 🆕 B-68 푸른 연꽃 — 맞으면 둘레 원 예고 뒤 꽃잎
+    fx.push({ type: 'tele', x: e.x, y: e.y, r: B.r, t: 0, dur: B.tele + 0.05, fill: B.tele, col: '#ff5a3a', owner: e, mob: true }); }
+  nums.push({ x: e.x + R(-6, 6), y: e.y - SPR[e.kind].fy * 0.75, v: h.d, crit: h.crit, t: 0, col: h.crit ? '#ffe14a' : '#ffffff' });
+  for (let i = 0; i < (h.crit ? 9 : 5); i++) parts.push({ x: e.x, y: e.y - 20, vx: Math.cos(a) * R(40, 140) + R(-50, 50), vy: Math.sin(a) * R(40, 140) + R(-80, 20), life: R(0.25, 0.5), t: 0, col: h.ice ? (rnd() < 0.5 ? '#8fd8ff' : '#ffffff') : (rnd() < 0.6 ? '#8a1c22' : '#cfe8f7') });   // 🔄 B-57 얼음 스킬은 피 대신 얼음 조각
+  e.lastIce = !!h.ice;
+  if (!h.tick) hitstop = Math.max(hitstop, h.crit ? DATA.feel.critHitstop : DATA.feel.hitstop);   // 🔄 2026-12-04 소용돌이처럼 계속 베는 것은 멈춤을 안 건다(0.25초마다 판 전체가 멈췄다)
+  if (h.crit) shake = Math.max(shake, DATA.feel.shakeCrit);
+  if (ST.lifeSteal) hero.hp = Math.min(ST.life, hero.hp + h.d * ST.lifeSteal / 100);
+  if (h.crit && ST.uq.has('bloodPact')) hero.hp = Math.min(ST.life, hero.hp + ST.life * 0.02);
+  if (e.hp <= 0) kill(e);
+}
+function kill(e, silent = false) {
+  e.dead = true; e.deadT = 0; e.state = 'dead'; endTele(e);
+  if (silent) return;
+  if (e.d.burst) iceFloors.push({ x: e.x, y: e.y, r: e.d.burst.r, t: 0, dur: e.d.burst.dur });   // 🆕 B-68 물집 죄인 — 물집이 터져 얼음 판
+  if ((e.lastIce || e.slowT > 0) && !e.guard) { e.shat = true;   // 🆕 B-57 얼어 부서짐 — 얼음 스킬로 죽거나 느려진(서리) 채 죽으면 몸이 얼음 조각으로 흩어진다(피 · 쓰러짐 대신)
+    const fy = SPR[e.kind].fy; for (let k = 0; k < 22; k++) { const a = R(0, 6.283), v = R(50, 190); parts.push({ x: e.x + R(-e.r, e.r), y: e.y - R(4, fy * 0.8), vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 60, life: R(0.35, 0.7), t: 0, col: k % 3 === 0 ? '#ffffff' : k % 3 === 1 ? '#cfe8f7' : '#5fa8d0' }); }
+    fx.push({ type: 'frost', x: e.x, y: e.y, r: e.r + 16, t: 0, dur: 0.3 }); }
+  gainXp(e.d.xp * (e.elite ? DATA.elite.xp : 1));
+  if (e.elite) for (let i = 0; i < DATA.elite.globes; i++) globes.push({ x: e.x + R(-16, 16), y: e.y + R(-10, 10), t: 0 });   // B-56
+  for (let k = 0; k < 10; k++) fx.push({ type: 'essence', x: e.x + R(-6, 6), y: e.y - 16 + R(-6, 6), k: R(0, 6), t: -k * 0.03, dur: 0.75 });   // 정수(= 경험치 · B-21)가 몸으로 빨려 든다
+  nums.push({ x: e.x, y: e.y - 50, v: `정수 +${e.d.xp * (e.elite ? DATA.elite.xp : 1)}`,   /* 🔄 2026-12-04 정예는 ×6 을 보인다(받는 값과 같게) */ t: 0, col: '#7fe7ff' });
+  if (!e.guard) progress = Math.min(100, progress + e.d.prog);
+  if (e.guard) { riftClear(e); return; }
+  const brz = altars.find(a => a.fixed);   // 🆕 B-67 — 방의 화로: 무리를 다 치우면 불이 켜진다(출구는 고른 뒤)
+  if (brz && !brz.lit && e.pack !== undefined && e.pack === WORLD.packs.length - 1 && !enemies.some(o => !o.dead && o.pack === e.pack)) {   // 🔄 B-67 화로를 지키는 끝 무리를 치우면(잠든 자를 안 깨우고 지나가도 된다 — «다 치우면»은 지나간 잠든 자에 막혔다 · QA 봇 3 / 8 이 화로 앞에서 멈췄다)
+    brz.lit = true; fx.push({ type: 'ring', x: brz.x, y: brz.y - 20, r: 4, r2: 60, t: 0, dur: 0.7, col: '#ffd27a' }); banner('믿음의 불이 켜졌다 — 화로로', '#ffd27a'); }
+  else if (!brz && e.pack !== undefined && WORLD && e.pack === WORLD.packs.length - 1 && !enemies.some(o => !o.dead && o.pack === e.pack)) {   // (옛 판 · DATA.offer.fixed = false) P-15 — 무리의 마지막 하나 · 🔄 B-49 맵 끝 무리 하나만
+    openExit();
+    const p = WORLD.packs[e.pack]; let ax = e.x, ay = e.y; if (walkAt(p.x, p.y) === walkAt(e.x, e.y)) { ax = p.x; ay = p.y; }
+    altars.push({ kind: 'offering', x: ax, y: ay, t: 0, used: false });
+    fx.push({ type: 'ring', x: ax, y: ay, r: 4, r2: 46, t: 0, dur: 0.6, col: '#ffd27a' }); }
+  // 🔄 B-43 — 아이템이 떨어지지 않는다(가방 · 비교 · 분해를 없앴다 · 하데스 2 식)
+  if (rnd() < DATA.loot.globe) globes.push({ x: e.x + R(-8, 8), y: e.y + R(-6, 6), t: 0 });
+  if (ST.uq.has('frostNova') && rnd() < 0.3) nova(e.x, e.y, 70, 1.5, '#cfe8f7');
+}
+function gainXp(v) {
+  xp += v;
+  while (xp >= xpNeed(pLevel)) { xp -= xpNeed(pLevel); pLevel++; restat(); hero.hp = ST.life; banner(`레벨 ${pLevel}!`, '#ffd84a');
+    fx.push({ type: 'ring', x: hero.x, y: hero.y, r: 10, r2: 60, t: 0, dur: 0.5, col: '#ffd84a' }); }
+}
+function hurtHero(d, sx, sy) {
+  if (dead || hero.inv > 0 || hero.dashT > 0) return;
+  if (mapBusy) return;   // 🔄 2026-12-04 맵을 넘어가는 동안(어두워짐 약 0.65초)은 맞지 않는다 — 문에 닿은 뒤 화면이 검은데 옛 맵 적이 쳤다
+  d = Math.round(d * (1 - ST.dr / 100)); hero.hp -= d; hero.flash = 0.12; hero.hurt = 0.12;
+  nums.push({ x: hero.x, y: hero.y - 60, v: d, crit: false, t: 0, col: '#ff6b6b' });
+  shake = Math.max(shake, DATA.feel.shakeHurt);
+  if (hero.hp <= 0) { hero.hp = 0; dead = true; deadT = 0; $('dead').style.display = 'block'; }
+}
+function nova(x, y, r, mul, col) {
+  fx.push({ type: 'nova', x, y, r, t: 0, dur: 0.28, col });
+  for (const e of enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) <= r + e.r) hitEnemy(e, rollHit(mul, e), x, y);
+}
+
+// ─── 환생 던전 ────────────────────────────────────────────────────
+function spawnPack() {
+  const { w, h, wall } = DATA.arena; let x, y, tries = 0;
+  do { x = R(wall + 40, w - wall - 40); y = R(wall + 40, h - wall - 40); } while (Math.hypot(x - hero.x, y - hero.y) < DATA.rift.spawnMinDist && ++tries < 30);
+  const types = Object.entries(DATA.enemies).filter(([, d]) => d.weight > 0);
+  const tot = types.reduce((a, [, d]) => a + d.weight, 0);
+  const n = RI(DATA.rift.pack[0], DATA.rift.pack[1]);
+  for (let i = 0; i < n; i++) {
+    let t = rnd() * tot, type = types[0][0];
+    for (const [k, d] of types) { if ((t -= d.weight) < 0) { type = k; break; } }
+    enemies.push(mkEnemy(type, x + R(-40, 40), y + R(-30, 30)));
+  }
+}
+function spawnGuardian() {
+  const a = R(0, Math.PI * 2), { w, h, wall } = DATA.arena;
+  const x = clamp(hero.x + Math.cos(a) * DATA.rift.guardianDist, wall + 60, w - wall - 60), y = clamp(hero.y + Math.sin(a) * DATA.rift.guardianDist, wall + 60, h - wall - 60);
+  guardian = mkEnemy('brute', x, y, true); enemies.push(guardian);
+  banner('얼음 지옥의 수호자가 깨어났다', '#ff8a5a');
+  fx.push({ type: 'ring', x, y, r: 10, r2: 120, t: 0, dur: 0.7, col: '#ff8a5a' }); shake = 6;
+}
+function riftClear(g) {
+  cleared = true;
+  // 🔄 B-43 — 수호자도 아이템을 떨구지 않는다
+  for (let i = 0; i < 3; i++) globes.push({ x: g.x + R(-30, 30), y: g.y + R(-20, 20), t: 0 });
+  for (const e of enemies) if (!e.dead) kill(e, true);
+  portal = { x: g.x, y: g.y + 50, t: 0 };
+  bestLv = Math.max(bestLv, riftLv + 1);
+  if (WORLD) banner('구역 1 얼음 설산을 넘었다 — 다음 구역(장부관)은 아직 없다 · 문으로 들어가면 처음부터', '#9fe3ff');   // B-50
+  else banner(`${riftLv}단계 정화 — 문으로 들어가면 ${riftLv + 1}단계`, '#9fe3ff');
+}
+function nextLevel() {
+  drops.splice(0);
+  if (WORLD) {   // 🔄 2026-12-05 설산(예티 뒤 문) — 맵을 넘을 때처럼 어두워졌다 밝아지고 · 옛 «환생 던전 N단계» 띠 대신 구역 1 처음(QA 3차 — 어두워짐 0 · 띠가 오른쪽 위와 달랐다)
+    if (mapBusy) return; mapBusy = true; portal = null; $('fade').style.opacity = 1;
+    setTimeout(() => { riftLv++; resetLevel(); $('fade').style.opacity = 0; mapBusy = false; banner(`${DATA.zone1.name} · 1/${runMaps.length || 1} ${DATA.zone1.start.name} — 다시 처음부터`, '#9fd3ff'); }, 650);
+    return;
+  }
+  riftLv++; resetLevel();
+  banner(`환생 던전 ${riftLv}단계`, '#9fd3ff');
+}
+
+// ─── 입력 ─────────────────────────────────────────────────────────
+addEventListener('keydown', e => {
+  if (e.repeat && !['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) return;
+  keys.add(e.code);
+  if (e.code === 'Tab') e.preventDefault();   // 🔄 B-43 — 가방(I)을 없앴다
+  if (e.code === 'KeyH') $('help').style.display = $('help').style.display === 'block' ? 'none' : 'block';
+  if (e.code === 'KeyP') paused = !paused;
+  if (e.code === 'KeyB') { USE_B = !USE_B; banner(USE_B ? '주인공 = B안 동작 도트(3D 에서 찍음)' : '주인공 = 정본 정지 그림(시트 7 · 비교)', '#aaa'); }
+  if (e.code === 'F4' && DATA.testSkills && hero) { e.preventDefault(); testSet = (testSet + 1) % DATA.testSkills.length; hero.slots = DATA.testSkills[testSet].slice(); hero.slv = Object.fromEntries(hero.slots.map(id => [id, 1])); hero.scd = [0, 0, 0, 0]; renderSkills(); banner('시험판 스킬 묶음 ' + (testSet + 1) + ' — ' + hero.slots.map((id, i) => (i + 1) + ' ' + DATA.skills[id].name).join(' · '), '#8fd8ff'); }   // 🆕 시험판
+  if (e.code === 'KeyT') { DATA.feel.mobTeleStyle = { fill: 'edge', edge: 'off', off: 'fill' }[DATA.feel.mobTeleStyle || 'fill']; banner({ fill: '잡몹 예고 = 채움(기본)', edge: '잡몹 예고 = 테두리만(비교)', off: '잡몹 예고 = 그리지 않음(비교 · 판정은 그대로)' }[DATA.feel.mobTeleStyle], '#aaa'); }   // 🆕 2026-12-04 형이 보고 고르게(QA #2 큰 무리 겹침)
+  if (e.code === 'KeyN') { DATA.feel.snow = DATA.feel.snow === false; banner(DATA.feel.snow ? '눈 켬' : '눈 끔(비교)', '#aaa'); }   // 🆕 B-58 비교
+  if (e.code === 'KeyO') { OUTLINE = !OUTLINE; banner(OUTLINE ? '주인공 밝은 테두리 켬' : '주인공 테두리 끔(정본 그대로 · 비교)', '#aaa'); }
+  if (e.code === 'F2' && LOCAL) { e.preventDefault(); BOT = !BOT; banner(BOT ? '봇 켜짐' : '봇 꺼짐', '#aaa'); }
+  if (e.code === 'KeyR' && dead && deadT > 0.6) { resetLevel(); startRewake(); }
+  if (e.code === 'Equal' || e.code === 'NumpadAdd') { viewIdx = Math.max(0, viewIdx - 1); resize(); banner(`화면 세로 ${DATA.view.heights[viewIdx]}칸 · ×${zoom}`, '#aaa'); }
+  if (e.code === 'Minus' || e.code === 'NumpadSubtract') { viewIdx = Math.min(DATA.view.heights.length - 1, viewIdx + 1); resize(); banner(`화면 세로 ${DATA.view.heights[viewIdx]}칸 · ×${zoom}`, '#aaa'); }
+  if (e.code === 'Space') e.preventDefault();
+});
+addEventListener('keyup', e => keys.delete(e.code));
+cv.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+cv.addEventListener('mousedown', e => { if (dead) { if (deadT > 0.6) { resetLevel(); startRewake(); } return; }   /* 🔄 2026-12-04 죽는 순간 누르고 있던 클릭이 죽음 화면을 건너뛰었다(0초) — 0.6초 뒤부터 받는다 */ if (e.button === 0) mouse.l = true; if (e.button === 2) mouse.r = true; });
+addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; });
+addEventListener('contextmenu', e => e.preventDefault());
+let cam = { x: 0, y: 0 };
+const toWorld = (sx, sy) => ({ x: sx / zoom + cam.x, y: sy / zoom + cam.y });
+
+// ─── 봇(?auto=1 · F2) — 화면 확인 · 비교용. 사람처럼 놀지 않는다 ───────────
+let botIn = { mx: 0, my: 0, aim: null, atk: false, whirl: false, dash: null };
+function botThink() {
+  botIn = { mx: 0, my: 0, aim: null, atk: false, whirl: false, dash: null };
+  if (dead) { if (deadT > 1.5) resetLevel(); return; }
+  const live = enemies.filter(e => !e.dead);
+  let near = null, nd = 1e9; for (const e of live) { const d = Math.hypot(e.x - hero.x, e.y - hero.y); if (d < nd) { nd = d; near = e; } }
+  const close = live.filter(e => Math.hypot(e.x - hero.x, e.y - hero.y) < DATA.hero.whirl.radius).length;
+  if (hero.hp < ST.life * 0.35 && near && nd < 90 && hero.dashCd <= 0) { const a = Math.atan2(hero.y - near.y, hero.x - near.x); botIn.dash = [Math.cos(a), Math.sin(a)]; return; }
+  const g = globes.find(o => hero.hp < ST.life * 0.7 && Math.hypot(o.x - hero.x, o.y - hero.y) < 260);
+  const item = null;   // 🔄 B-43 — 줍을 것이 없다
+  let goal = null;
+  if (g && !(near && nd < 60)) goal = g;
+  else if (item && !(near && nd < 110)) goal = item;
+  else if (near) {
+    botIn.aim = near;
+    if (nd > DATA.hero.range * 0.75) goal = near; else botIn.atk = true;
+    if (close >= 4) botIn.whirl = true;   // B-60 기력을 안 본다
+  } else if (portal) goal = portal;
+  if (goal) { const a = Math.atan2(goal.y - hero.y, goal.x - hero.x); botIn.mx = Math.cos(a); botIn.my = Math.sin(a); if (goal === near && nd < DATA.hero.range * 0.75) { botIn.mx = botIn.my = 0; } }
+}
+
+// ─── 갱신 ─────────────────────────────────────────────────────────
+function update(dt) {
+  time += dt;
+  if (BOT) botThink();
+  if (dead) { deadT += dt; return; }
+  if (intro && intro.lock) { introUpdate(dt); hero.anim += dt; return; }
+  if (rewake) { rewakeUpdate(dt); hero.anim += dt; if (talk) { talk.t += dt; if (talk.t > talk.dur) talk = null; } return; }   // B-16 · B-5 다시 깨어남
+  const H0 = DATA.hero, wm = toWorld(mouse.x, mouse.y);
+  hero.whirlCd -= dt; hero.inv -= dt; hero.flash -= dt; hero.hurt -= dt;
+  // B-61 충전 — 대시 · 찌르기가 한 칸씩 다시 찬다 · dashCd / heavyCd = «다음에 쓸 수 있을 때까지»(봇 · 칸이 읽는다)
+  [hero.dashN, hero.dashRe] = refill(hero.dashN, hero.dashRe, H0.dashCharges, dashReT(), dt);
+  [hero.heavyN, hero.heavyRe] = refill(hero.heavyN, hero.heavyRe, H0.heavy.charges, heavyReT(), dt);
+  hero.dashGapT -= dt; hero.dashCd = hero.dashN > 0 ? Math.max(0, hero.dashGapT) : dashReT() - hero.dashRe; hero.heavyCd = hero.heavyN > 0 ? 0 : heavyReT() - hero.heavyRe;
+  // 이동 입력
+  let mx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+  let my = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
+  if (BOT) { mx = botIn.mx; my = botIn.my; }
+  const ml = Math.hypot(mx, my); if (ml > 0) { mx /= ml; my /= ml; }
+  const aimP = BOT ? (botIn.aim ? { x: botIn.aim.x, y: botIn.aim.y - 20 } : null) : wm;
+  // 대시
+  const armed = !!equip.weapon;   // B-22 — 검을 줍기 전엔 걷기만
+  hero.nudgeT = (hero.nudgeT || 0) - dt;   // 🆕 2026-12-04 맨손으로 치거나 스킬을 누르면 말 한 줄 + 식칼 위 화살표(형 «식칼을 안 줍고 뒤로 이동해서 그렇구나» — 아무 반응이 없어 고장처럼 보였다)
+  if (!armed && !BOT && (mouse.l || mouse.r || ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'KeyQ'].some(k => keys.has(k))) && hero.nudgeT <= 0) { hero.nudgeT = 4; hero.nudgeShow = 4; heroSay(DATA.intro.lines.unarmed || '…맨손으론 무리다. 아까 그 식칼부터.', 2.6); }
+  hero.nudgeShow = Math.max(0, (hero.nudgeShow || 0) - dt);
+  const wantDash = armed && (BOT ? botIn.dash : keys.has('Space'));
+  if (wantDash && hero.dashN > 0 && hero.dashGapT <= 0 && hero.dashT <= 0) {
+    let d = BOT ? botIn.dash : (ml > 0 ? [mx, my] : [Math.cos(Math.atan2(wm.y - hero.y, wm.x - hero.x)), Math.sin(Math.atan2(wm.y - hero.y, wm.x - hero.x))]);
+    hero.dashDir = d; hero.dashT = H0.dashTime; hero.dashN--; hero.dashGapT = H0.dashGap; hero.dashCd = hero.dashN > 0 ? H0.dashGap : dashReT() - hero.dashRe; hero.inv = H0.dashTime + 0.05; hero.dashHit.clear(); hero.atkT = 0;
+    if (Math.abs(d[0]) > 0.1) hero.face = Math.sign(d[0]); if (Math.abs(d[1]) > DATA.heroArt.upDeadzone) hero.up = d[1] < 0;
+    hero.ang = Math.atan2(d[1], d[0]);   // 8방향(B안)
+  }
+  if (hero.dashT > 0) {
+    const sp = H0.dashDist / H0.dashTime; hero.x += hero.dashDir[0] * sp * dt; hero.y += hero.dashDir[1] * sp * dt; hero.dashT -= dt;
+    { const p = heroPose(hero); fx.push({ type: 'ghost', x: hero.x, y: hero.y, face: hero.face, up: hero.up, v: p.v, fl: p.fl, t: 0, dur: 0.22 }); }   // 잔상 = 그 순간의 장(2026-12-02 · 정본 정지 그림이 줄지어 남던 것)
+    if (ST.uq.has('shadowStep')) for (const e of enemies) if (!e.dead && !hero.dashHit.has(e) && Math.hypot(e.x - hero.x, e.y - hero.y) < e.r + 16) { hero.dashHit.add(e); hitEnemy(e, rollHit(2, e), hero.x, hero.y); }
+  } else {
+    const sp = ST.speed * (hero.atkT > 0 ? (USE_B && DATA.heroB.lockMoveOnAtk ? 0 : H0.moveWhileAtk) : 1);
+    const onIce = iceFloors.some(f => f.t < f.dur && Math.hypot((hero.x - f.x) / 1, (hero.y - f.y) / SKY) < f.r);   // 🆕 B-68 물집 얼음 판 — 멈추고 돌기가 늦다
+    if (onIce) { const k = 1 - Math.pow(0.04, dt); hero.ivx = (hero.ivx || 0) + (mx * sp - (hero.ivx || 0)) * k; hero.ivy = (hero.ivy || 0) + (my * sp - (hero.ivy || 0)) * k; } else { hero.ivx = mx * sp; hero.ivy = my * sp; }
+    hero.x += hero.ivx * dt; hero.y += hero.ivy * dt; hero.moving = ml > 0 || (onIce && Math.hypot(hero.ivx, hero.ivy) > 20);
+    if (ml > 0 && hero.atkT <= 0 && Math.abs(mx) > 0.1) hero.face = Math.sign(mx);
+    if (ml > 0 && hero.atkT <= 0 && Math.abs(my) > DATA.heroArt.upDeadzone) hero.up = my < 0;
+    if (ml > 0 && hero.atkT <= 0 && hero.dashT <= 0) hero.ang = Math.atan2(my, mx);   // 8방향(B안)
+  }
+  // 🆕 B-57 스킬 칸 1 ~ 4(숫자키 · 1번 칸은 Q 로도) — 옛 회전베기(Q)는 1번 칸의 첫 스킬
+  for (let i = 0; i < 4; i++) {
+    hero.scd[i] -= dt; const id = hero.slots[i]; if (!id || !armed) continue;
+    const want = BOT ? (id === 'whirl' && botIn.whirl) : (keys.has('Digit' + (i + 1)) || (i === 0 && keys.has('KeyQ')));
+    if (!want || hero.scd[i] > 0 || hero.dashT > 0) continue;
+    const lv = hero.slv[id] || 1;
+    hero.scd[i] = skillCd(id, lv);   // B-60 재사용만
+    castSkill(id, lv, wm);
+  }
+  // 베기
+  const wantAtk = armed && (BOT ? botIn.atk : (mouse.l && !invOpen));
+  const wantHeavy = armed && !BOT && mouse.r && !invOpen;   // B-31 우클릭 = 강베기
+  if (hero.atkT <= 0) hero.comboOpen = (hero.comboOpen || 0) - dt;
+  let atkDef = null;
+  if (hero.atkT <= 0 && hero.dashT <= 0 && aimP) {
+    if (wantHeavy && hero.heavyN > 0) { atkDef = H0.heavy; hero.heavyN--; hero.heavyCd = hero.heavyN > 0 ? 0 : heavyReT() - hero.heavyRe; hero.comboOpen = 0; }   // B-61 충전
+    else if (wantAtk) { hero.combo = hero.comboOpen > 0 ? ((hero.combo || 0) + 1) % H0.combo.length : 0; atkDef = H0.combo[hero.combo]; }
+  }
+  if (atkDef) {
+    const tot = DATA.heroB.clips[atkDef.clip].ms.reduce((a, b) => a + b, 0) / 1000;
+    hero.atkDef = atkDef; hero.atkClip = atkDef.clip; hero.atkDur = tot * H0.atkPerSec / ST.aps; hero.atkT = hero.atkDur; hero.atkHit = false;
+    hero.aim = Math.atan2(aimP.y - (hero.y - 18), aimP.x - hero.x);
+    if (Math.abs(Math.cos(hero.aim)) > 0.05) hero.face = Math.cos(hero.aim) >= 0 ? 1 : -1;
+    if (Math.abs(Math.sin(hero.aim)) > DATA.heroArt.upDeadzone) hero.up = Math.sin(hero.aim) < 0;
+    hero.ang = hero.aim;   // 8방향(B안)
+  }
+  if (hero.atkT > 0) {
+    const D = hero.atkDef || H0.combo[0], el = hero.atkDur - hero.atkT;
+    if (D.thrust) {   // B-46 돌진 찌르기 — 나아가며 앞에 닿는 적을 한 번씩
+      const T = D.thrust, a0 = hero.atkDur * T.from, a1 = hero.atkDur * T.to;
+      if (el >= a0 && el < a1) { const sp = T.dist / Math.max(0.05, a1 - a0), cx = Math.cos(hero.aim), cy = Math.sin(hero.aim); hero.x += cx * sp * dt; hero.y += cy * sp * dt;
+        if (!hero.thrustHit || hero.thrustT !== hero.atkDur) { hero.thrustHit = new Set(); hero.thrustT = hero.atkDur; }
+        const fx0 = hero.x + cx * T.reach, fy0 = hero.y - 18 + cy * T.reach;
+        for (const e of enemies) if (!e.dead && !hero.thrustHit.has(e) && Math.hypot(e.x - fx0, (e.y - 18) - fy0) < e.r + T.width / 2) { hero.thrustHit.add(e); hitEnemy(e, rollHit(D.mul, e), hero.x, hero.y); if (D.shake) shake = Math.max(shake, D.shake * 0.5); }
+        if (rnd() < 0.7) parts.push({ x: fx0 + R(-4, 4), y: fy0 + R(-4, 4), vx: -cx * 60 + R(-20, 20), vy: -cy * 60 + R(-20, 20), life: 0.2, t: 0, col: '#e8f2fa' }); }
+    } else if (D.lunge && !hero.atkHit) { const sp = D.lunge / Math.max(0.05, D.hit * hero.atkDur); hero.x += Math.cos(hero.aim) * sp * dt; hero.y += Math.sin(hero.aim) * sp * dt; }   // 달려들며 · 뛰어오르며 벤다
+    hero.atkT -= dt;
+    if (!hero.atkHit && !D.thrust && el >= hero.atkDur * D.hit) { hero.atkHit = true; slash(hero.aim, D); if (D.shake) shake = Math.max(shake, D.shake);
+      if (D === H0.heavy) fx.push({ type: 'ring', x: hero.x + Math.cos(hero.aim) * 50, y: hero.y + Math.sin(hero.aim) * 30, r: 10, r2: 90, t: 0, dur: 0.35, col: '#cfe8f7' });
+      if (ST.uq.has('echo') && rnd() < 0.25) hero.echoT = 0.09; }
+    if (hero.atkT <= 0 && D !== H0.heavy) hero.comboOpen = H0.comboWindow;   // 이어 누를 틈
+  }
+  if (hero.echoT > 0) { hero.echoT -= dt; if (hero.echoT <= 0) slash(hero.aim + 0.15); }
+  hero.anim += dt; hero.whirlAnim = (hero.whirlAnim || 0) - dt;
+  keepIn(hero);
+  // 적
+  const live = enemies.filter(e => !e.dead);
+  for (const e of enemies) updEnemy(e, dt, live);
+  enemies = enemies.filter(e => !(e.dead && e.deadT > 2.2));
+  // 투사체
+  for (const p of projs) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (p.st && !shotStep(p.st, walkAt(p.x, p.y + 30))) { p.life = 0; for (let k = 0; k < 6; k++) parts.push({ x: p.x, y: p.y, vx: R(-60, 60), vy: R(-70, 10), life: 0.3, t: 0, col: k % 2 ? '#ff9d3c' : '#cfe8f7' }); continue; }   // 🆕 B-55 ⑤ 불덩이는 절벽(단 사이)을 넘지 못한다 — 비탈로만
+    if (Math.hypot(p.x - hero.x, p.y - (hero.y - 20)) < hero.r + 4) { hurtHero(p.dmg, p.x, p.y); p.life = 0; }
+    if (rnd() < 0.6) parts.push({ x: p.x, y: p.y, vx: R(-15, 15), vy: R(-15, 15), life: 0.25, t: 0, col: p.petal ? (rnd() < 0.5 ? '#bfe6ff' : '#ffffff') : rnd() < 0.5 ? '#ff9d3c' : '#ffd84a' });   // B-68 꽃잎은 얼음빛
+  }
+  projs = projs.filter(p => p.life > 0);
+  for (const f of iceFloors) f.t += dt; iceFloors = iceFloors.filter(f => f.t < f.dur);   // B-68
+  updateSkills(dt);   // B-57
+  // 줍기
+  for (const d of drops) { d.t += dt; if (d.z > 0 || d.vz > 0) { d.vz -= 420 * dt; d.z = Math.max(0, d.z + d.vz * dt); if (d.z === 0) d.vz = 0; } }
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    if (d.t > 0.35 && Math.hypot(d.x - hero.x, d.y - hero.y) < DATA.hero.pickup) {
+      drops.splice(i, 1);   // 🔄 B-43 — 가방이 없다(떨어지는 것도 없지만 혹시 남으면 치운다)
+    }
+  }
+  for (let i = globes.length - 1; i >= 0; i--) { const o = globes[i]; o.t += dt;
+    if (Math.hypot(o.x - hero.x, o.y - hero.y) < DATA.hero.pickup) { hero.hp = Math.min(ST.life, hero.hp + ST.life * DATA.loot.globeHeal); globes.splice(i, 1);
+      nums.push({ x: hero.x, y: hero.y - 60, v: '+', t: 0, col: '#7dff8a' }); } }
+  for (const a of altars) { a.t += dt; if (a.fixed && a.used && !a.opened) { a.opened = true; openExit(); }
+    if (a.fixed) { const bx = hero.x - a.x, by = (hero.y - a.y) / 0.6, bd = Math.hypot(bx, by), BR = 16; if (bd < BR && bd > 0.01) { hero.x = a.x + bx / bd * BR; hero.y = a.y + by / bd * BR * 0.6; keepIn(hero); } }   // 🔄 2026-12-05 화로는 밟고 설 수 없다(납작한 타원 16 × 10) — 주인공이 화로 그림 위에 겹쳐 섰다(QA 3차)   // 🆕 B-67 고른 뒤 출구
+    if (!a.used && a.lit !== false && !offerOpen && Math.hypot(a.x - hero.x, a.y - hero.y) < DATA.offer.touch + (a.fixed ? 10 : 0)) openOffer(a); }   // P-15 · B-67 꺼진 화로는 안 열린다
+  // 문
+  if (portal) { portal.t += dt; if (portal.t > 1.0 && Math.hypot(portal.x - hero.x, portal.y - hero.y) < 24) {   /* 🔄 2026-12-05 문이 생기고 1초는 안 들어간다 — 예티 아래에서 이기면 0.23초 만에 넘어가 이긴 장면이 없었다(QA 3차) */ if (portal.map) goNextMap(); else nextLevel(); } }
+  if (intro) introUpdate(dt);
+  edgeCheck(dt);   // B-40 절벽 끝
+  if (talk) { talk.t += dt; if (talk.t > talk.dur) talk = null; }
+  // 소환
+  if (!cleared && !intro && !(WORLD && DATA.arena === WORLD_ARENA)) {
+    spawnT -= dt;
+    const alive = enemies.filter(e => !e.dead).length;
+    if (spawnT <= 0 && alive < (guardian ? 8 : DATA.rift.maxAlive)) { spawnPack(); spawnT = DATA.rift.spawnEvery * (guardian ? 4 : 1); }
+    if (!guardian && progress >= 100) spawnGuardian();
+  }
+}
+function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function keepIn(o) {
+  if (WORLD && DATA.arena === WORLD_ARENA) {   // 걷기 지도 — 못 가는 칸이면 한 축씩 미끄러진다
+    if (o.lv === undefined) { o.lv = walkAt(o.x, o.y); o.lx = o.x; o.ly = o.y; if (o.lv >= 200) o.lv -= 200; return; }
+    { const dx = o.x - o.lx, dy = o.y - o.ly, L = Math.hypot(dx, dy);   // 🔄 2026-12-04 — 한 프레임에 3px 넘게 움직이면(대시 17px · 돌진) 사이를 3px 씩 본다
+      if (L > 5) { const n = Math.ceil(L / 3), t = { lv: o.lv }; let bx = o.lx, by = o.ly;   /* 걷기(3px)는 아래 미끄러짐 그대로 — 5px 넘는 이동(대시 · 돌진)만 */   //   끝점만 보면 4px 두께 절벽 줄을 건너뛰어 «닫힌 칸»에 갇혔다(QA 봇 · 사람도 갇힌다)
+        for (let i = 1; i <= n; i++) { const x = o.lx + dx * i / n, y = o.ly + dy * i / n, v = walkAt(x, y); if (!canStand(t, v, walkAt(bx, by))) break; bx = x; by = y; if (v > 0 && v < 200) t.lv = v; }
+        if (bx !== o.lx || by !== o.ly) { o.x = bx; o.y = by; o.lv = t.lv; o.lx = o.x; o.ly = o.y; return; }   // 🔄 끝까지 갔어도 여기서 확정(옛 끝점 검사는 시작 단으로 봐서 비탈 너머 단에서 되돌렸다)
+        else { o.x = o.lx + dx / n; o.y = o.ly + dy / n; } } }   // 첫 칸부터 막히면 한 칸 거리로 줄여 아래 미끄러짐에 맡긴다(벽에 붙어 굳던 것 — 2026-12-04)
+    const cur = walkAt(o.lx, o.ly);
+    const ok = (x, y) => canStand(o, walkAt(x, y), cur);
+    if (!ok(o.x, o.y)) { if (ok(o.x, o.ly)) o.y = o.ly; else if (ok(o.lx, o.y)) o.x = o.lx; else { o.x = o.lx; o.y = o.ly; } }
+    const v = walkAt(o.x, o.y); if (v > 0 && v < 200) o.lv = v; o.lx = o.x; o.ly = o.y; return;
+  }
+  if (intro) { if (inPoly(o.x, o.y, DATA.intro.plateau)) { o.lx = o.x; o.ly = o.y; } else if (o.lx !== undefined) { o.x = o.lx; o.y = o.ly; } return; }
+  const { w, h, wall } = DATA.arena; o.x = clamp(o.x, wall + o.r, w - wall - o.r); o.y = clamp(o.y, wall + o.r + 8, h - wall - 4); }
+function slash(ang, D = {}) {   // D = 4연타 · 강베기 한 타(배율 · 호 · 거리)
+  const r = DATA.hero.range * (D.range || 1) * (1 + ST.area / 100), half = (D.arc || DATA.hero.arcDeg) * Math.PI / 360, oy = hero.y - 18;
+  fx.push({ type: 'slash', x: hero.x, y: oy, ang, r, half, t: 0, dur: 0.14 });
+  let n = 0;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const ey = e.y - 18, dist = Math.hypot(e.x - hero.x, ey - oy);
+    if (dist - e.r > r) continue;
+    let da = Math.atan2(ey - oy, e.x - hero.x) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
+    if (Math.abs(da) <= half || dist < e.r + 10) { hitEnemy(e, rollHit(D.mul || 1, e), hero.x, hero.y); n++; }
+  }
+  if (n) { if (ST.uq.has('hitCd')) for (let i = 0; i < 4; i++) hero.scd[i] -= 0.25; }   // B-60 «타닥이는 향» — 휘두름 한 번에 한 번
+}
+function updEnemy(e, dt, live) {
+  e.flash -= dt; e.anim += dt;
+  if (e.dead) { e.deadT += dt; return; }
+  // 밀려남
+  e.x += e.kbx * dt; e.y += e.kby * dt; const f = Math.pow(0.0008, dt); e.kbx *= f; e.kby *= f;
+  const d = e.d, dx = hero.x - e.x, dy = hero.y - e.y, dist = Math.hypot(dx, dy);
+  let vx = 0, vy = 0;
+  if (e.bloomT > 0) { e.bloomT -= dt; if (e.bloomT <= 0 && !dead) { const B = d.bloom; for (let k = 0; k < B.n; k++) { const a = k / B.n * Math.PI * 2 + R(-0.1, 0.1), pr = { x: e.bx, y: e.by - 20, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, dmg: B.dmg, life: B.life, petal: true, warned: true, tele: { x: e.bx, y: e.by, r: B.r } };   // 🆕 B-68 꽃잎 — 원 예고를 보이고 쏜다
+      if (WORLD && DATA.arena === WORLD_ARENA) pr.st = shotStart(e.bx, e.by); projs.push(pr); } } }
+  if (e.sleep) { if (dist < e.sleep && (!intro || equip.weapon)) { e.sleep = 0; e.cd = 0.8; } else return; }   // 시작 장면 — 가까이 가야 깨어난다
+  if (!dead && e.state === 'chase') {
+    e.face = dx >= 0 ? 1 : -1; if (dist > 1) e.ang = Math.atan2(dy, dx);   // ang = 8방향 적이 보는 쪽(주인공 쪽)
+    if (d.ranged) {
+      e.cd -= dt;
+      if (dist > d.ranged.keep + 30) { vx = dx / dist; vy = dy / dist; }
+      else if (dist < d.ranged.keep - 50) { vx = -dx / dist; vy = -dy / dist; }
+      if (e.cd <= 0 && dist < d.ranged.max) { e.state = 'wind'; e.st = d.wind;
+        if (DATA.feel.mobTele) { e.tAng = Math.atan2(hero.y - 20 - (e.y - 30), hero.x - e.x); fx.push({ type: 'teleLine', x: e.x, y: e.y, ang: e.tAng, len: shotReach(e.x + e.face * 14, e.y, e.tAng, d.ranged.max + 60), t: 0, dur: d.wind, col: '#ff9d3c', owner: e }); } }   // B-55 조준 줄 — 그린 쪽으로 그대로 쏜다
+    } else {
+      const near = d.range + hero.r;   // 🔄 2026-12-05 사거리 끝 머뭇거림을 막는다 — 멈춘 뒤에는 28 칸 더 멀어지거나 칠 차례가 와야 다시 걷는다(움직임 숫자: 우는 넋 · 옥졸이 돌고 있는 주인공 곁에서 짧은 토막 63 ~ 66% · 걷기 장 맞음 81 ~ 93% — 점검표 26 · 27)
+      const hold = d.range >= 80 ? 28 : 0;   // 사거리 긴 적(우는 넋 · 옥졸)만 — 근접 적까지 걸면 «칠 차례에 한꺼번에 들어오는» 물결이 돼 봇 20판이 18판으로 줄었다
+      if (dist > near && (!e.held || dist > near + hold || e.cd <= 0)) { vx = dx / dist; vy = dy / dist; e.held = false; }
+      else if (dist <= near && e.cd <= 0) { e.state = 'wind'; e.st = d.wind; e.anim = 0;
+        if (d.slamR) { const [ox, oy] = slamAt(e); e.sx = e.x + ox; e.sy = e.y + oy; fx.push({ type: 'tele', x: e.sx, y: e.sy, r: d.slamR, t: 0, dur: d.wind + 0.05, fill: d.wind, col: '#ff5a3a', owner: e }); }   /* 🔄 2026-12-05 owner — 예티가 예고 중에 죽으면 원이 0.72초 남았다(QA 2차) */
+        else if (DATA.feel.mobTele) { e.tAng = Math.atan2(dy, dx); e.tx = e.x; e.ty = e.y; const fr = d.fan ? d.fan.r : d.range + hero.r + 10, fh = d.fan ? d.fan.half : MOBFAN; fx.push({ type: 'tele', x: e.x, y: e.y, r: fr, a0: e.tAng - fh, a1: e.tAng + fh, t: 0, dur: d.wind + 0.05, fill: d.wind, col: '#ff5a3a', owner: e, mob: true }); } }   // B-55 근접 부채꼴 — 방향을 여기서 고정   /* 🔄 2026-12-03 QA 연결부 — 원이 내려찍기 두 프레임 전에 사라졌다(만든 프레임에 시간이 한 번 더 흐른다) → 칠 때까지 남게 +0.05초 */   // 리카온 = 보는 쪽으로 덮친다(60칸 앞 · 8방향)
+      else e.held = true;
+      e.cd -= dt;
+    }
+  } else if (e.state === 'wind') {
+    e.st -= dt;
+    if (e.st <= 0) {
+      if (d.ranged) {
+        const a = DATA.feel.mobTele && e.tAng !== undefined ? e.tAng : Math.atan2(hero.y - 20 - (e.y - 30), hero.x - e.x);   // B-55 줄을 그린 쪽으로
+        const pr = { x: e.x + e.face * 14, y: e.y - 30, vx: Math.cos(a) * d.ranged.projSpeed, vy: Math.sin(a) * d.ranged.projSpeed, dmg: e.dmg, life: 2.2 };
+        if (WORLD && DATA.arena === WORLD_ARENA) pr.st = shotStart(pr.x, e.y);   // B-55 ⑤ 쏜 자리(총구 아래 땅)의 단 — 조준 줄(shotReach)과 같은 칸에서
+        pr.warned = !!DATA.feel.mobTele;   // QA — 조준 줄을 보이고 쏜 불덩이인가
+        projs.push(pr);
+        e.cd = d.ranged.shotCd;
+      } else if (d.slamR) {
+        const [sx_, sy_] = slamAt(e), cx = e.sx !== undefined ? e.sx : e.x + sx_, cy_ = e.sy !== undefined ? e.sy : e.y + sy_; fx.push({ type: 'nova', x: cx, y: cy_, r: d.slamR, t: 0, dur: 0.3, col: '#ff8a5a' }); shake = Math.max(shake, 5);   // 🔄 2026-12-04 — 예고를 그린 자리에 내려찍는다(맞고 밀려나도 · QA hit_outside) · 🐞 이 주석이 줄 가운데 있어 고리 · 흔들림을 먹었다(리뷰가 찾음)
+        if (Math.hypot(hero.x - cx, hero.y - cy_) < d.slamR) hurtHero(e.dmg, cx, cy_);
+        e.cd = 1.2;
+      } else {
+        if (DATA.feel.mobTele && e.tx !== undefined) { if (inMobFan(e.tx, e.ty, d.fan ? d.fan.r : d.range + hero.r + 10, e.tAng, d.fan ? d.fan.half : MOBFAN)) hurtHero(e.dmg, e.tx, e.ty);   // B-55 부채꼴 안에서만 · B-68 종마다 크기
+          if (d.fan) fx.push(d.fan.half > 0.3 ? { type: 'gust', x: e.tx, y: e.ty, r: d.fan.r, ang: e.tAng, half: d.fan.half, t: 0, dur: 0.32 } : { type: 'thrust', x: e.tx, y: e.ty, ang: e.tAng, L: d.fan.r, t: 0, dur: 0.2 });   /* 🔄 2026-12-05 판정한 자리(예고 자리 e.tx · e.ty)에서 그린다 — 밀린 몸에서 그려 자국이 안 닿았는데 맞았다(QA 2차 · 6대에 52 칸) */   // 🆕 2026-12-05 치는 순간 맞는 자리 전체가 보이게 — 숨 입자는 손 앞 30 칸만 보였고 · 창 그림은 70 칸인데 170 칸에서 맞았다(QA 담당)
+          if (d.fan && d.fan.half > 0.3) { for (let k = 0; k < 16; k++) { const a = e.tAng + R(-d.fan.half, d.fan.half), v = R(120, 300); parts.push({ x: e.tx, y: e.ty - 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, life: R(0.3, 0.55), t: 0, col: k % 3 ? '#cfe8f7' : '#ffffff' }); } }   // 얼음 숨
+          else if (d.fan) { const L = d.fan.r; for (let k = 0; k < 8; k++) { const t = k / 7; parts.push({ x: e.tx + Math.cos(e.tAng) * L * t, y: e.ty - 18 + Math.sin(e.tAng) * L * t, vx: 0, vy: -10, life: 0.2, t: 0, col: '#e8e0d0' }); } } }   // 창 줄
+        else if (dist < d.range + hero.r + 10) hurtHero(e.dmg, e.x, e.y);
+        e.cd = Math.max(d.cdMin || 0, d.recover + R(0.2, 0.6));
+      }
+      e.state = 'recover'; e.st = d.recover;
+    }
+  } else if (e.state === 'recover') { e.st -= dt; if (e.st <= 0) e.state = 'chase'; }
+  // 서로 밀어내기
+  for (const o of live) { if (o === e) continue; const ox = e.x - o.x, oy = e.y - o.y, od = Math.hypot(ox, oy), m = e.r + o.r;
+    if (od > 0 && od < m) { const p = (m - od) / m; vx += ox / od * p * 1.6; vy += oy / od * p * 1.6; } }
+  if (dist < e.r + hero.r && dist > 0) { vx -= dx / dist * 1.2; vy -= dy / dist * 1.2; }
+  if (e.flowT > 0 && e.state === 'chase' && (vx || vy)) { e.flowT -= dt; const fd = flowDir(e); if (fd) { vx = fd[0]; vy = fd[1]; } }   // 🆕 2026-12-05 막혔던 적은 2초 동안 걷기 지도 거리를 따라 돈다
+  e.moving = Math.hypot(vx, vy) > 0.2 && e.state === 'chase';
+  if (e.moving) { const w = Math.sin(e.anim * 2.2 + e.sway) * 0.35; const vx2 = vx - vy * w, vy2 = vy + vx * w; vx = vx2; vy = vy2; }   // 곧장 오지 않고 조금씩 흔들리며 온다
+  if (e.slowT > 0) e.slowT -= dt; const sm = e.slowT > 0 ? 1 - DATA.skills.frost.slow : 1;   // B-57 서리 — 느려짐
+  const px0 = e.x, py0 = e.y;
+  e.x += vx * d.speed * (e.tempo || 1) * sm * dt; e.y += vy * d.speed * (e.tempo || 1) * sm * dt;
+  keepIn(e);
+  if (e.moving && Math.hypot(e.x - px0, e.y - py0) < d.speed * dt * 0.2) { e.moving = false; e.blockT = (e.blockT || 0) + dt; if (e.blockT > 0.4) { e.flowT = 2; e.blockT = 0; } } else if (e.blockT) e.blockT = Math.max(0, e.blockT - dt);   // 🔄 2026-12-05 벽 · 단에 막혀 못 가면 걷기 장을 돌리지 않는다(다른 단의 적이 벽에 대고 제자리걸음 — QA 3차)
+}
+
+// ─── 그리기 ───────────────────────────────────────────────────────
+// 내려찍기 · 덮치기 자리 — 8방향 적(리카온)은 보는 쪽 60칸 앞 · 나머지(옛 수호자)는 좌우 20칸
+// ─── B-57 스킬 ─────────────────────────────────────────────────────
+let testSet = 0;   // 시험판 묶음(F4)
+const SKY = 0.75;   // 🔄 2026-12-04 얼음 장판(서리 · 가시 · 소용돌이)의 세로 납작함 — 그림과 판정이 같은 타원(리뷰 #8 · 0.55 로 맞췄더니 위아래 적을 못 맞혔다)
+let hprojs = [], zones = [], timed = [];   // 주인공 투사체 · 머무는 장판 · 늦게 터지는 것
+// B-61 충전 — 한 칸이 다시 차는 시간 · 공양 «따뜻한 차»(chargeRate %) · «향 연기 걸음»(대시 ×0.5)
+function dashReT() { return DATA.hero.dashCd * (ST.uq.has('shadowStep') ? 0.5 : 1) / (1 + ST.chargeRate / 100); }
+function heavyReT() { return DATA.hero.heavy.cd / (1 + ST.chargeRate / 100); }
+function refill(n, t, max, re, dt) { if (n >= max) return [max, 0]; t += dt; while (t >= re && n < max) { t -= re; n++; } return [n, n >= max ? 0 : t]; }
+// B-60 재사용 = 기본 × 단계(−10%씩) × 공양 «맑은 차»(cdr %) × «꽃바람»(회전베기 ×0.6)
+function skillCd(id, lv) { return DATA.skills[id].cd * (1 - DATA.skillLvCd * (lv - 1)) * Math.max(0.3, 1 - ST.cdr / 100) * (id === 'whirl' && ST.uq.has('whirlStorm') ? 0.6 : 1); }
+function iceHit(mul, e) { const h = rollHit(mul, e); h.ice = true; return h; }   // B-57 얼음 스킬의 한 대 — 맞는 · 죽는 효과가 얼음으로
+function skillMul(id, lv) { return (DATA.skills[id].mul || 1) * (1 + DATA.skillLvDmg * (lv - 1)); }
+function castSkill(id, lv, wm) {
+  const S = DATA.skills[id], H0 = DATA.hero, ax = BOT && botIn.aim ? botIn.aim.x : wm.x, ay = BOT && botIn.aim ? botIn.aim.y : wm.y;
+  const ang = Math.atan2(ay - (hero.y - 18), ax - hero.x);
+  if (Math.abs(Math.cos(ang)) > 0.1) hero.face = Math.sign(Math.cos(ang));
+  if (id === 'whirl') {   // 옛 Q 그대로
+    hero.whirlAnim = 0.3;
+    const r = H0.whirl.radius * (1 + ST.area / 100) * (ST.uq.has('whirlStorm') ? 1.6 : 1) * (1 + 0.15 * (lv - 1));
+    fx.push({ type: 'whirl', x: hero.x, y: hero.y - 18, r, t: 0, dur: 0.3 });
+    for (const e of enemies) if (!e.dead && Math.hypot(e.x - hero.x, e.y - hero.y) <= r + e.r) hitEnemy(e, rollHit(H0.whirl.mul * (1 + DATA.skillLvDmg * (lv - 1)), e), hero.x, hero.y);
+  } else if (id === 'knives') {
+    const n = S.n + (lv - 1);   // 단계마다 한 자루 더
+    for (let k = 0; k < n; k++) { const a = ang + (k - (n - 1) / 2) * S.spread / Math.max(1, (n - 1) / 2) * 0.5;
+      hprojs.push({ kind: 'knife', x: hero.x + Math.cos(a) * 10, y: hero.y - 18 + Math.sin(a) * 10, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, ang: a, life: S.life, mul: skillMul(id, lv), gy: 18 }); }
+    for (let k = 0; k < 6; k++) parts.push({ x: hero.x + Math.cos(ang) * 14, y: hero.y - 18 + Math.sin(ang) * 14, vx: Math.cos(ang) * R(60, 160) + R(-40, 40), vy: Math.sin(ang) * R(60, 160) + R(-40, 40), life: 0.2, t: 0, col: '#e8f2fa' });
+  } else if (id === 'spikes') {
+    const c = Math.cos(ang), sn = Math.sin(ang), reach = shotReach(hero.x, hero.y, ang, S.gap * (S.n + 1));
+    for (let k = 1; k <= S.n; k++) { const d = S.gap * k; if (d > reach) break; timed.push({ kind: 'spike', at: time + S.delay * k, x: hero.x + c * d, y: hero.y + sn * d, r: S.r, mul: skillMul(id, lv) }); }
+  } else if (id === 'frost') {
+    fx.push({ type: 'frost', x: hero.x, y: hero.y, r: S.r, t: 0, dur: 0.45 });
+    for (let k = 0; k < 26; k++) { const a = R(0, 6.283), v = R(80, 220); parts.push({ x: hero.x, y: hero.y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - 20, life: R(0.3, 0.55), t: 0, col: k % 3 ? '#cfe8f7' : '#ffffff' }); }
+    for (const e of enemies) if (!e.dead && Math.hypot(e.x - hero.x, (e.y - hero.y) / SKY) <= S.r + e.r) { e.slowT = S.slowT + 0.5 * (lv - 1); hitEnemy(e, iceHit(skillMul(id, lv), e), hero.x, hero.y); }
+  } else if (id === 'blink') {
+    const want = Math.min(S.dist, Math.hypot(ax - hero.x, ay - hero.y) + 10), sx = hero.x, sy = hero.y;
+    hero.x += Math.cos(ang) * want; hero.y += Math.sin(ang) * want; keepIn(hero);   // keepIn 이 3px 씩 본다 — 벽을 건너뛰지 않는다
+    hero.inv = Math.max(hero.inv, 0.2);
+    const L = Math.hypot(hero.x - sx, hero.y - sy) || 1;
+    for (let k = 0; k <= 5; k++) { const q = k / 5, p0 = heroPose(hero); fx.push({ type: 'ghost', x: sx + (hero.x - sx) * q, y: sy + (hero.y - sy) * q, face: hero.face, up: hero.up, v: p0.v, fl: p0.fl, t: k * 0.03, dur: 0.3 }); }
+    fx.push({ type: 'blinkline', x: sx, y: sy - 18, x2: hero.x, y2: hero.y - 18, t: 0, dur: 0.25 });
+    for (const e of enemies) { if (e.dead) continue; const t = clamp(((e.x - sx) * (hero.x - sx) + (e.y - sy) * (hero.y - sy)) / (L * L), 0, 1), px = sx + (hero.x - sx) * t, py = sy + (hero.y - sy) * t;
+      if (Math.hypot(e.x - px, e.y - py) < e.r + 22) hitEnemy(e, rollHit(skillMul(id, lv), e), px, py); }
+  } else if (id === 'storm') {
+    const d = Math.min(S.range, Math.hypot(ax - hero.x, ay - hero.y)), x = hero.x + Math.cos(ang) * d, y = hero.y + Math.sin(ang) * d;
+    zones.push({ kind: 'storm', x, y, r: S.r * (1 + 0.15 * (lv - 1)), t: 0, dur: S.dur, tick: 0, mul: skillMul(id, lv) });
+  }
+}
+function updateSkills(dt) {
+  for (const p of hprojs) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    if (WORLD && DATA.arena === WORLD_ARENA) { const g = walkAt(p.x, p.y + p.gy); if (g === 0 || g === 255) { p.life = 0; for (let k = 0; k < 4; k++) parts.push({ x: p.x, y: p.y, vx: R(-60, 60), vy: R(-60, 20), life: 0.2, t: 0, col: '#cfd8e0' }); continue; } }   // 벽 · 절벽에 박힌다
+    for (const e of enemies) if (!e.dead && Math.hypot(e.x - p.x, e.y - 20 - p.y) < e.r + 6) { hitEnemy(e, rollHit(p.mul, e), p.x, p.y); p.life = 0; break; }
+  }
+  hprojs = hprojs.filter(p => p.life > 0);
+  for (const q of timed) if (q.at <= time && !q.done) { q.done = true;
+    if (q.kind === 'spike') { fx.push({ type: 'spike', x: q.x, y: q.y, r: q.r, t: 0, dur: 0.4 }); shake = Math.max(shake, 1.5);
+      for (const e of enemies) if (!e.dead && Math.hypot(e.x - q.x, (e.y - q.y) / SKY) <= q.r + e.r) hitEnemy(e, iceHit(q.mul, e), q.x, q.y); } }
+  timed = timed.filter(q => !q.done);
+  for (const z of zones) { z.t += dt; z.tick -= dt;
+    if (z.tick <= 0) { z.tick = DATA.skills.storm.tick; for (const e of enemies) if (!e.dead && Math.hypot(e.x - z.x, (e.y - z.y) / SKY) <= z.r + e.r) { e.slowT = Math.max(e.slowT || 0, 0.4); const h = iceHit(z.mul, e); h.tick = true; hitEnemy(e, h, z.x, z.y); } }
+    if (rnd() < 0.7) { const a = R(0, 6.283), rr = R(0.2, 1) * z.r; parts.push({ x: z.x + Math.cos(a) * rr, y: z.y + Math.sin(a) * rr * 0.6 - R(0, 20), vx: -Math.sin(a) * 90, vy: Math.cos(a) * 50 - 30, life: 0.35, t: 0, col: rnd() < 0.5 ? '#cfe8f7' : '#8fd8ff' }); } }
+  zones = zones.filter(z => z.t < z.dur);
+  for (const e of enemies) if (!e.dead && e.slowT > 0 && rnd() < 0.12) parts.push({ x: e.x + R(-e.r, e.r), y: e.y - R(5, SPR[e.kind].fy * 0.8), vx: R(-10, 10), vy: R(-30, -5), life: 0.4, t: 0, col: rnd() < 0.5 ? '#cfe8f7' : '#ffffff' });   // 느려진 적 — 서리가 반짝인다
+}
+function drawSnow() {   // 🔄 B-58 — 화면 공간 · 게임 시간으로 내린다(멈추면 멈춘다) · 카메라가 움직이면 겹마다 다르게 밀린다
+  const dt = snowT === null ? 0 : clamp(time - snowT, 0, 0.05); snowT = time;
+  const dcx = snowCam ? (cam.x - snowCam.x) * zoom / W : 0, dcy = snowCam ? (cam.y - snowCam.y) * zoom / H : 0; snowCam = { x: cam.x, y: cam.y };
+  gustT -= dt; if (gustT <= 0) { gustT = 5 + Math.random() * 7; gust = 0.05 + Math.random() * 0.05; } gust *= Math.pow(0.6, dt);   // 가끔 바람
+  for (const f of snow) { const L = SNOWL[f.l];
+    f.y += L.fall * f.v * dt - dcy * L.par; f.x += (Math.sin(time * 0.8 + f.ph) * 0.012 + gust) * L.par * dt * 2 - dcx * L.par;
+    if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); } else if (f.y < -0.03) f.y += 1.04; f.x = ((f.x % 1) + 1) % 1;
+    const z = Math.max(1, Math.round(L.px * zoom)), x = Math.round(f.x * W), y = Math.round(f.y * H);   // 게임 칸 크기 그대로(눈도 도트 격자 하나)
+    if (f.l === 2) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#1d3448'; ctx.fillRect(x, y + z, z, Math.max(1, z >> 1)); }   // 가까운 눈만 밑에 짙은 칸 — 밝은 눈밭에서 안 사라지게
+    ctx.globalAlpha = L.a; ctx.fillStyle = f.l === 0 ? '#dfeefa' : '#ffffff'; ctx.fillRect(x, y, z, z); }
+  ctx.globalAlpha = 1;
+}
+function drawSkillsFloor() {   // 바닥 위(그림자 · 몸 아래)
+  for (const f of iceFloors) { const p = f.t / f.dur, a = p > 0.8 ? (1 - p) / 0.2 : Math.min(1, f.t / 0.15);   // 🆕 B-68 물집 얼음 판 — 반투명 푸른 판 · 테두리 · 반짝임
+    ctx.globalAlpha = 0.32 * a; pxArc(f.x, f.y, 0, f.r, 0, Math.PI * 2, '#9fd4ee', SKY); ctx.globalAlpha = 0.7 * a; pxArc(f.x, f.y, f.r - 2, f.r, 0, Math.PI * 2, '#dff2ff', SKY);
+    for (let k = 0; k < 4; k++) { const ph = (time * 0.8 + k * 0.37) % 1, ang = k * 1.7 + f.x; ctx.globalAlpha = a * (1 - ph); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(f.x + Math.cos(ang) * f.r * 0.6), Math.round(f.y + Math.sin(ang) * f.r * 0.6 * SKY), 1, 1); }
+    ctx.globalAlpha = 1; }
+  for (const f of fx) if (f.type === 'frost') { const p = f.t / f.dur, r = Math.round(f.r * (0.3 + 0.7 * Math.min(1, p * 1.6))); ctx.globalAlpha = 1 - p;   // 서리 터짐 — 바닥에 눕힌 고리 둘
+    pxArc(f.x, f.y, r - 2, r, 0, Math.PI * 2, '#cfe8f7', SKY); pxArc(f.x, f.y, Math.round(r * 0.7), Math.round(r * 0.7) + 1, 0, Math.PI * 2, '#ffffff', SKY);
+    ctx.globalAlpha = 0.25 * (1 - p); pxArc(f.x, f.y, 0, r - 3, 0, Math.PI * 2, '#8fd8ff', SKY); ctx.globalAlpha = 1; }
+  for (const f of fx) if (f.type === 'spike') { ctx.globalAlpha = 0.35 * (1 - f.t / f.dur); pxArc(f.x, f.y, 0, Math.round(f.r), 0, Math.PI * 2, '#8fd8ff', SKY); ctx.globalAlpha = 1; }   // 가시 밑 얼음 웅덩이 = 판정 그대로
+  for (const z of zones) { const a0 = z.t * 5, fade = Math.min(1, (z.dur - z.t) / 0.4);
+    ctx.globalAlpha = 0.35 * fade; pxArc(z.x, z.y, 0, Math.round(z.r), 0, Math.PI * 2, '#123448', SKY);   // 판정 그대로
+    ctx.globalAlpha = 0.85 * fade; for (let k = 0; k < 3; k++) pxArc(z.x, z.y, Math.round(z.r * (0.4 + 0.25 * k)), Math.round(z.r * (0.4 + 0.25 * k)) + 1, a0 + k * 2.1, a0 + k * 2.1 + 1.7, k === 1 ? '#ffffff' : '#8fd8ff', SKY);
+    ctx.globalAlpha = 1; }
+}
+function drawSkillsAir() {   // 몸 위
+  for (const p of hprojs) { const c = Math.cos(p.ang), s = Math.sin(p.ang);   // 식칼 — 날(밝은 쇠) 9칸 + 손잡이(검은 나무) 4칸 · 검은 테두리(눈밭에서 안 사라지게) · 그림을 돌리지 않고 칸을 찍는다
+    ctx.fillStyle = '#0b0b10'; for (let k = -5; k <= 9; k++) ctx.fillRect(Math.round(p.x + c * k) - 1, Math.round(p.y + s * k) - 1, 4, 4);
+    for (let k = -4; k <= 8; k++) { ctx.fillStyle = k < 0 ? '#5a3422' : k > 6 ? '#ffffff' : '#cfd8e0'; ctx.fillRect(Math.round(p.x + c * k), Math.round(p.y + s * k), 2, 2); } }
+}
+const MOBFAN = 1.05;   // B-55 근접 부채꼴 반각(±60°)
+function inMobFan(x, y, r, ang, half = MOBFAN) { const dx = hero.x - x, dy = hero.y - y, dd = Math.hypot(dx, dy); if (dd > r) return false; if (dd < 12) return true;
+  let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) <= half; }
+function shotStart(x, y) { const v = walkAt(x, y); return v >= 200 ? { lv: v - 200, rk: v - 200 } : { lv: v, rk: undefined }; }
+function shotStep(st, g) {   // 불덩이 · 조준 줄이 한 칸 나아가도 되나(같은 규칙 하나 — 리뷰: 둘이 달랐다) · 비탈은 제 단에 붙은 것만 · 제 단으로 돌아오면 비탈 기억을 지운다
+  if (g === 0 || g === 255) return false;
+  if (g >= 200) { const k = g - 200; if (st.lv === k || st.lv === k - 1) { st.rk = k; return true; } return false; }
+  if (g === st.lv) { st.rk = undefined; return true; }
+  if (st.rk !== undefined && (g === st.rk || g === st.rk - 1)) { st.lv = g; st.rk = undefined; return true; }
+  return false; }
+function shotReach(x, y, ang, max) {   // B-55 ⑤ 불덩이가 부서지는 곳까지 — 조준 줄도 거기서 끊는다(줄이 절벽을 넘어 그려지면 거짓 예고다)
+  if (!(WORLD && DATA.arena === WORLD_ARENA)) return max; const st = shotStart(x, y), c = Math.cos(ang), s = Math.sin(ang);
+  for (let k = 4; k < max; k += 3) if (!shotStep(st, walkAt(x + c * k, y + s * k))) return k; return max; }
+function endTele(e) { for (const f of fx) if (f.owner === e) f.t = f.dur; }   // 공격이 끊기거나 죽으면 예고도 지운다
+function slamAt(e) { return SPR[e.kind].vclips ? [Math.cos(e.ang || 0) * 60, Math.sin(e.ang || 0) * 60] : [e.face * 20, 0]; }
+// 🆕 B-67 꺼진 화로 → 믿음의 불 — 칸 단위 코드 그림(돌 받침 · 쇠 기둥 · 쇠 그릇) · 불꽃은 옛 «믿음의 불씨»와 같은 모양을 그릇 위에
+function drawBrazier(o, x, y) {
+  const F = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  const P = PROPIMG.brazier;   // 🔄 그림 = ComfyUI(밑그림 + img2img · export_world_props) · 형 «화로 리소스 comfyui로 뽑아야하는거 아니야?» — 없으면 아래 코드 그림
+  if (P) { ctx.drawImage(P.img, x - Math.round(P.cx), y - P.fy); const top = y - (P.fire || 40);
+    if (!o.lit) return;   // 식은 재는 그림에 있다
+    if (o.used) { if (Math.floor(time * 3) % 2) F('#ff8a3a', -1, top - y, 3, 1); F('#7a3a1e', -6, top - y + 1, 12, 1); return; }   // 잔불
+    return drawBrazierFire(x, top); }
+  F('#2c3038', -17, -7, 34, 7); F('#4a505c', -16, -8, 32, 2); F('#1c1f25', -17, -1, 34, 1); F('#3a3f4a', -12, -11, 24, 4); F('#565c68', -11, -12, 22, 1);   // 돌 받침 두 층
+  F('#24242a', -3, -26, 6, 15); F('#3a3a44', -3, -26, 2, 15);   // 쇠 기둥
+  F('#2a2a31', -16, -34, 32, 4); F('#2a2a31', -13, -30, 26, 2); F('#2a2a31', -10, -28, 20, 2); F('#5a5a66', -17, -35, 34, 1); F('#16161b', -16, -31, 32, 1);   // 쇠 그릇 · 테두리
+  F('#2a2a31', -19, -36, 3, 3); F('#2a2a31', 16, -36, 3, 3);   // 그릇 귀
+  if (!o.lit) { F('#6a6e78', -12, -36, 5, 1); F('#585c66', -4, -36, 8, 1); F('#6a6e78', 6, -36, 5, 1); F('#c8d6e4', -15, -36, 2, 1); F('#c8d6e4', 11, -36, 3, 1); return; }   // 식은 재 · 서리
+  if (o.used) { F('#4a2a1e', -11, -36, 22, 1); if (Math.floor(time * 3) % 2) F('#ff8a3a', -1, -36, 3, 1); return; }   // 쓴 뒤 = 잔불
+  drawBrazierFire(x, y - 36); }
+function drawBrazierFire(x, fy) {   // 그릇 위 믿음의 불(칸 단위)
+  const g = (Math.sin(time * 2.5) + 1) / 2;
+  for (let r = 22; r >= 6; r -= 8) { ctx.fillStyle = `rgba(255,190,110,${0.06 + 0.04 * g})`; for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); ctx.fillRect(x - w, fy - 10 + dy, w * 2 + 1, 1); } }
+  const fl = Math.floor(time * 8) % 3, sway = [0, 1, -1][fl];
+  const ROWS = [[0, 10], [-1, 9], [-2, 9], [-3, 8], [-4, 8], [-5, 7], [-6, 7], [-7, 6], [-8, 6], [-9, 5], [-10, 5], [-11, 4], [-12, 4], [-13, 3], [-14, 3], [-15, 2], [-16, 2], [-17, 1], [-18, 1], [-19, 0], [-20, 0]];   // 그릇 폭에 맞춘 큰 불
+  for (const [dy, hw] of ROWS) { const sx = dy < -8 ? sway : 0; ctx.fillStyle = '#d8641f'; ctx.fillRect(x - hw + sx, fy + dy, hw * 2 + 1, 1);
+    if (hw >= 2) { ctx.fillStyle = '#ffb33a'; ctx.fillRect(x - hw + 1 + sx, fy + dy, hw * 2 - 1, 1); }
+    if (hw >= 4 && dy > -11) { ctx.fillStyle = '#fff1c8'; ctx.fillRect(x - hw + 3, fy + dy, hw * 2 - 5, 1); } }
+  for (let k = 0; k < 6; k++) { const ph = (time * 0.7 + k / 6) % 1; ctx.fillStyle = `rgba(255,210,140,${0.85 * (1 - ph)})`; ctx.fillRect(x + Math.round(Math.sin(ph * 7 + k * 2) * 7), fy - 20 - Math.round(ph * 30), 1, 1); }
+}
+function frameOf(o, sp) {   // 적만 — 주인공은 drawHero
+  if (sp.vclips) sp = { clips: sp.vclips[DIR8[dir8(o.ang === undefined ? Math.PI / 2 : o.ang)][0]] };   // 8방향 적 — 보는 쪽의 카메라 장
+  if (o.dead) return sp.clips.down[Math.min(5, Math.floor(o.deadT * 12))];
+  if (o.state === 'wind' || o.state === 'recover') {
+    const tot = o.d.wind + o.d.recover, el = o.state === 'wind' ? o.d.wind - o.st : o.d.wind + (o.d.recover - o.st);
+    return sp.clips.attack[clamp(Math.floor(el / tot * 9), 0, 8)];
+  }
+  if (o.moving) return sp.clips.walk[Math.floor(o.anim * 12 * (o.tempo || 1)) % 8];
+  return sp.clips.idle[Math.floor(o.anim * 12 * (o.tempo || 1) * 0.9) % 12];
+}
+// 8방향(2026-12-02) — 각도를 8칸으로: 0 오른 · 1 아래-오른 · 2 아래 · 3 아래-왼 · 4 왼 · 5 위-왼 · 6 위 · 7 위-오른(화면 y 는 아래가 +)
+//   그림 = 3D 카메라 0°(아래를 봄) · 45° · 90°(오른쪽을 봄) · 135° · 180°(위를 봄) · 왼쪽 셋은 뒤집기
+//   🔄 같은 날 — 왼쪽도 실제로 찍었다(225 · 270 · 315°) · 뒤집으면 칼이 왼손으로 가서(형 «오른손이 고정이어야 해») 뒤집지 않는다
+const DIR8 = [['d90', false], ['d45', false], ['d0', false], ['d315', false], ['d270', false], ['d225', false], ['d180', false], ['d135', false]];
+function dir8(ang) { return ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8; }
+function heroPoseB(o) {   // B안 — 장을 고를 뿐 그림은 늘리거나 돌리지 않는다
+  const [vk, fl] = DIR8[dir8(o.ang || 0)], C = DATA.heroB.clips;
+  const V = (HEROW[o === hero ? heroArt() : 'knife'] || HEROW.knife)[vk];   // 뒤에서 받는 중인 무기는 식칼 그림으로   // B-30 — 끼운 무기의 층을 겹친 장(맨손 = 몸만)
+  const seq = (ms, p) => { const tot = ms.reduce((a, b) => a + b, 0); let acc = 0; for (let i = 0; i < ms.length; i++) { acc += ms[i]; if (p * tot < acc) return i; } return ms.length - 1; };
+  const R = v => ({ v, dx: 0, dy: 0, fl });
+  if (o.atkT > 0) { const k = o.atkClip && V[o.atkClip] ? o.atkClip : 'slash'; return R(V[k][seq(C[k].ms, 1 - o.atkT / o.atkDur)]); }   // B-31 4연타 · 강베기
+  if (o.whirlAnim > 0) return R(V.slash[seq(C.slash.ms, 1 - o.whirlAnim / 0.3)]);
+  if (o.dashT > 0) return R(V.dash[seq(C.dash.ms, 1 - o.dashT / DATA.hero.dashTime)]);
+  if (o.moving) return R(V.run[Math.floor(o.anim * 1000 / C.run.ms[0]) % C.run.ms.length]);
+  return R(V.idle[Math.floor(o.anim * 1000 / C.idle.ms[0]) % C.idle.ms.length]);
+}
+function heroPose(o) {   // 정수 칸 이동만 — 그림은 그대로(art_pixel_motion 원칙 5)
+  if (intro && intro.pose && o === hero) return { v: intro.pose, dx: 0, dy: 0, fl: false };
+  if (rewake && rewake.pose && o === hero) return { v: rewake.pose, dx: 0, dy: 0, fl: false };
+  if (USE_B && !dead && HEROW.none) return heroPoseB(o);
+  let dx = 0, dy = 0;
+  if (o.atkT > 0) { const p = 1 - o.atkT / o.atkDur; if (p > 0.3 && p < 0.75) { const k = p < 0.45 ? 1 : 2; dx = Math.round(Math.cos(o.aim) * k); dy = Math.round(Math.sin(o.aim) * k * 0.5); } }
+  else if (o.moving || o.dashT > 0) dy = -(Math.floor(o.anim * 8 * ST.speed / DATA.hero.speed) % 2);
+  return { v: HERO[o.up ? 'back' : 'front'], dx, dy, fl: o.face < 0 };
+}
+function drawHero(o) {
+  const { v, dx, dy, fl } = heroPose(o), x = Math.round(o.x) + dx, y = Math.round(o.y) + dy;
+  ctx.save(); ctx.translate(x, y); if (fl) ctx.scale(-1, 1);
+  if (o.inv > 0 && o.dashT <= 0 && Math.floor(time * 30) % 2) ctx.globalAlpha = 0.5;
+  if (OUTLINE) ctx.drawImage(v.line, -Math.round(v.cx) - 1, -v.fy - 1);
+  ctx.drawImage(v.img, -Math.round(v.cx), -v.fy);
+  if (o.flash > 0) { ctx.globalAlpha = 0.45; ctx.drawImage(v.red, -Math.round(v.cx), -v.fy); }
+  ctx.restore();
+}
+function drawSprite(o) {
+  if (o.kind === 'hero') return drawHero(o);
+  if (o.kind === 'swordprop') { const S = DATA.intro.sword; ctx.drawImage(INTROIMG.sword, Math.round(o.x - S.cx), Math.round(o.y - S.fy));
+    const g = (Math.sin(time * 3) + 1) / 2;   // 반짝 — 칼날 위 한 점(멀리서도 «뭔가 있다»)
+    ctx.fillStyle = `rgba(230,240,255,${0.25 + 0.6 * g})`; const gx = Math.round(o.x - S.cx + S.w * 0.5), gy = Math.round(o.y - S.fy + S.h * 0.3);
+    ctx.fillRect(gx, gy - 2, 1, 5); ctx.fillRect(gx - 2, gy, 5, 1); return; }
+  // P-15 공양상 — 🔴 이름을 'altar' 로 두면 B-27 돌 제단 소품 그림(PROPIMG.altar)이 대신 그려진다(2026-12-02 확대해서 잡았다)
+  // 🔄 B-63 «믿음의 불씨» — 눈 위에 떠 있는 작은 불꽃(옛 P-15 공양상 · 향로 · 상 그림을 뺐다 · 형 «나 자신을 믿는다») · 칸 단위로만 그린다(도트를 늘리지 않는다)
+  if (o.kind === 'offering') { const x = Math.round(o.x), y = Math.round(o.y);
+    if (o.fixed) { drawBrazier(o, x, y); return; }   // 🆕 B-67
+    if (o.used) { ctx.fillStyle = 'rgba(40,36,44,0.55)'; ctx.fillRect(x - 3, y - 1, 6, 2); ctx.fillStyle = 'rgba(255,190,110,0.35)'; ctx.fillRect(x, y - 2, 1, 1); return; }   // 쓴 뒤 = 꺼진 자국 · 작은 잔불
+    const g = (Math.sin(time * 2.5) + 1) / 2, fy = y - 18 - Math.round(Math.sin(time * 1.6) * 2);   // 살짝 떠서 오르내린다 · fy = 불꽃 밑
+    ctx.fillStyle = `rgba(255,214,140,${0.10 + 0.12 * g})`; ctx.fillRect(x - 18, y - 1, 36, 2); ctx.fillRect(x - 11, y - 2, 22, 1);   // 바닥에 은은한 빛(멀리서도 «뭔가 있다»)
+    for (let r = 13; r >= 5; r -= 4) { ctx.fillStyle = `rgba(255,190,110,${0.06 + 0.04 * g})`; for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); ctx.fillRect(x - w, fy - 8 + dy, w * 2 + 1, 1); } }   // 둥근 불빛(겹칠수록 안이 밝다)
+    const fl = Math.floor(time * 8) % 3, sway = [0, 1, -1][fl];   // 불꽃 세 장 — 끝이 좌우로 흔들린다
+    const ROWS = [[0, 4], [-1, 4], [-2, 4], [-3, 4], [-4, 3], [-5, 3], [-6, 3], [-7, 2], [-8, 2], [-9, 2], [-10, 1], [-11, 1], [-12, 1], [-13, 0], [-14, 0]];   // [줄, 반폭] 밑이 넓고 위로 좁아진다
+    for (const [dy, hw] of ROWS) { const sx = dy < -8 ? sway : 0; ctx.fillStyle = '#d8641f'; ctx.fillRect(x - hw + sx, fy + dy, hw * 2 + 1, 1);
+      if (hw >= 2) { ctx.fillStyle = '#ffb33a'; ctx.fillRect(x - hw + 1 + sx, fy + dy, hw * 2 - 1, 1); }
+      if (hw >= 3 && dy > -8) { ctx.fillStyle = '#fff1c8'; ctx.fillRect(x - hw + 2, fy + dy, hw * 2 - 3, 1); } }   // 바깥 주황 · 안 노랑 · 심 흰빛
+    for (let k = 0; k < 5; k++) { const ph = (time * 0.7 + k / 5) % 1; ctx.fillStyle = `rgba(255,210,140,${0.85 * (1 - ph)})`; ctx.fillRect(x + Math.round(Math.sin(ph * 7 + k * 2) * 5), fy - 14 - Math.round(ph * 28), 1, 1); }   // 불티가 오른다
+    return; }
+  if (PROPIMG[o.kind]) { const P = PROPIMG[o.kind];   // fl = 좌우 뒤집기(나무 · 같은 모양이 덜 반복되게)
+    if (o.fl) { ctx.save(); ctx.translate(Math.round(o.x), 0); ctx.scale(-1, 1); ctx.drawImage(P.img, -Math.round(P.cx), Math.round(o.y - P.fy)); ctx.restore(); }
+    else ctx.drawImage(P.img, Math.round(o.x - P.cx), Math.round(o.y - P.fy)); return; }
+  if (o.kind === 'tree') { const T = DATA.intro.tree; ctx.drawImage(INTROIMG.tree, Math.round(o.x - T.cx), Math.round(o.y - T.fy)); return; }
+  const sp0 = SPR[o.kind], fr = frameOf(o, sp0), x = Math.round(o.x), y = Math.round(o.y);
+  const sp = fr.cx !== undefined ? fr : sp0;   // 8방향 적은 방향마다 기준점이 다르다
+  ctx.save(); ctx.translate(x, y); if (o.face < 0 && !sp0.vclips) ctx.scale(-1, 1);
+  if (o.dead && o.shat) ctx.globalAlpha = Math.max(0, 1 - o.deadT / 0.12);   // B-57 얼어 부서짐 — 몸은 바로 사라진다
+  else if (o.dead && o.deadT > 1.6) ctx.globalAlpha = Math.max(0, 1 - (o.deadT - 1.6) / 0.6);
+  if (o.kind === 'hero' && o.inv > 0 && o.dashT <= 0 && Math.floor(time * 30) % 2) ctx.globalAlpha = 0.5;
+  ctx.drawImage(fr.img, -Math.round(sp.cx), -sp.fy);
+  if (o.flash > 0) {   // 번쩍 — 그림 위에 반투명으로 얹는다(통째로 바꾸면 무리가 흰 덩어리가 된다)
+    ctx.globalAlpha = o.kind === 'hero' ? 0.45 : 0.65; ctx.drawImage(o.kind === 'hero' ? fr.red : fr.white, -Math.round(sp.cx), -sp.fy); }
+  ctx.restore();
+}
+const SHADOW = {};   // 크기별로 한 번 굽는다(칸 계단 2단 농도)
+function shadow(x, y, w) {
+  if (!w) return;
+  let c = SHADOW[w];
+  if (!c) { const h = Math.max(3, Math.round(w * 0.28)); c = document.createElement('canvas'); c.width = w * 2 + 1; c.height = h * 2 + 1; const g = c.getContext('2d');
+    for (let yy = -h; yy <= h; yy++) for (let xx = -w; xx <= w; xx++) { const d = (xx * xx) / (w * w) + (yy * yy) / (h * h); if (d > 1) continue;
+      g.fillStyle = d < 0.45 ? 'rgba(0,0,0,0.38)' : 'rgba(0,0,0,0.2)'; g.fillRect(xx + w, yy + h, 1, 1); }
+    c.hh = h; SHADOW[w] = c; }
+  ctx.drawImage(c, Math.round(x) - w, Math.round(y) - c.hh);
+}
+function pxArc(cx, cy, r0, r1, a0, a1, col, ys = 1) {   // ys < 1 = 바닥에 눕힌 타원(탑뷰)
+  ctx.fillStyle = col;
+  for (let r = r0; r <= r1; r++) { const st = 0.6 / Math.max(1, r); /* 1/r 이면 반올림 틈이 점무늬로 남는다 */ for (let a = a0; a <= a1; a += st) ctx.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * ys), 1, 1); }
+}
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, W, H);
+  const vw = W / zoom, vh = H / zoom, { w: AW, h: AH } = DATA.arena;
+  cam.x = clamp(hero.x - vw / 2, 0, Math.max(0, AW - vw)); cam.y = clamp(hero.y - 20 - vh / 2, 0, Math.max(0, AH - vh));
+  if (AW < vw) cam.x = (AW - vw) / 2; if (AH < vh) cam.y = (AH - vh) / 2;
+  let sx = 0, sy = 0; if (shake > 0) { sx = Math.round((Math.random() * 2 - 1) * shake); sy = Math.round((Math.random() * 2 - 1) * shake); }   // 🔄 2026-12-04 화면 흔들림은 그리기 몫 — 게임 씨앗(R · rnd)을 쓰면 프레임 수에 따라 판이 달라진다
+  const cx = Math.round(cam.x) + sx, cy = Math.round(cam.y) + sy;
+  ctx.setTransform(zoom, 0, 0, zoom, -cx * zoom, -cy * zoom);
+  { const fx0 = clamp(cx, 0, AW), fy0 = clamp(cy, 0, AH), fw = Math.min(AW - fx0, Math.ceil(vw) + 2), fh = Math.min(AH - fy0, Math.ceil(vh) + 2);
+    if (fw > 0 && fh > 0) ctx.drawImage(FLOOR, fx0, fy0, fw, fh, fx0, fy0, fw, fh); }   // 보이는 곳만
+  // 바닥 위
+  for (const f of fx) if (f.type === 'tele') { const p = Math.min(1, f.t / (f.fill || f.dur)) /* 🔄 2026-12-04 QA #1 — 치는 순간 100%(dur 의 +0.05초는 «칠 때까지 남기기») */, a0 = f.a0 === undefined ? 0 : f.a0, a1 = f.a0 === undefined ? Math.PI * 2 : f.a1;
+    if (f.mob && DATA.feel.mobTeleStyle === 'off') continue;   // 비교(T) — 그리지만 않는다
+    ctx.globalAlpha = f.mob ? 0.25 + 0.4 * p : 0.35 + 0.35 * p;
+    pxArc(f.x, f.y, f.r - 1, f.r, a0, a1, f.col); if (f.mob) { pxArc(f.x, f.y, 6, f.r, a0, a0, f.col); pxArc(f.x, f.y, 6, f.r, a1, a1, f.col); }   // B-55 부채꼴 두 변
+    if (!(f.mob && DATA.feel.mobTeleStyle === 'edge')) { ctx.globalAlpha = f.mob ? 0.14 : 0.18; pxArc(f.x, f.y, 0, Math.floor(f.r * p), a0, a1, f.col); }   // 테두리만(T) = 채움 없이
+    ctx.globalAlpha = 1; }
+  for (const f of fx) if (f.type === 'teleLine') { const p = f.t / f.dur, c = Math.cos(f.ang), sn = Math.sin(f.ang); ctx.globalAlpha = 0.25 + 0.5 * p; ctx.fillStyle = f.col;   // B-55 주술사 조준 줄(바닥 · 점선)
+    for (let k = 14; k < f.len; k += 4) ctx.fillRect(Math.round(f.x + c * k), Math.round(f.y + sn * k), 2, 1); ctx.globalAlpha = 1; }
+  for (const e of enemies) if (e.elite && !e.dead) { ctx.globalAlpha = 0.45 + 0.2 * Math.sin(time * 4); pxArc(e.x, e.y + 2, e.r + 7, e.r + 8, 0, Math.PI * 2, '#f0c24a', 0.5); ctx.globalAlpha = 1; }   // B-56 정예 발밑 금빛 고리(도트는 안 늘린다)
+  drawSkillsFloor();   // B-57
+  if (portal) drawPortal();
+  for (const o of globes) { const x = Math.round(o.x), y = Math.round(o.y - 3 - Math.round(Math.sin(o.t * 4) * 1.5));
+    shadow(o.x, o.y, 4); ctx.fillStyle = '#5a0c12'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#d8283a'; ctx.fillRect(x - 2, y - 3, 5, 6); ctx.fillRect(x - 3, y - 2, 7, 4); ctx.fillStyle = '#ff9aa4'; ctx.fillRect(x - 1, y - 2, 2, 1); }
+  for (const d of drops) drawDrop(d);
+  // 그림자 · 몸(발 높이 순)
+  const near = o => o.x > cx - 140 && o.x < cx + vw + 140 && o.y > cy - 40 && o.y < cy + vh + 160;
+  // 🔄 설산에서는 시작 장면 중에도 맵 소품을 그린다(전엔 시작 장면 동안 나무 한 그루만 그려 «걸으면 나무가 생긴다»처럼 보였다)
+  const inWorld = WORLD && DATA.arena === WORLD_ARENA;
+  const bodies = [...enemies, hero, ...altars, ...(inWorld ? worldProps.filter(near) : intro ? [intro.treeObj] : []), ...(intro && intro.swordObj ? [intro.swordObj] : [])].sort((a, b) => a.y - b.y);
+  for (const o of bodies) if (!(o.dead && o.deadT > 1.6)) shadow(o.x, o.y, o.kind === 'brute' ? 26 : o.kind === 'wolf' ? 40 : o.kind === 'yeti' ? 38 : o.kind === 'tree' ? 16 : o.kind === 'swordprop' ? 5 : PROPIMG[o.kind] ? (o.kind[0] === 't' ? 14 : PROPSHADOW[o.kind] || 0) : 12);   // 🔄 나무 그림자 = 줄기 밑동에 작게(크게 그리니 떠 보였다) · 지옥 소품은 자기 눈 원판이 바닥
+  { const x = Math.round(hero.x), y = Math.round(hero.y);   // 주인공 발밑 표식 — 무리 속에서 내 캐릭터를 찾게
+    for (let a = 0; a < Math.PI * 2; a += 0.06) { if (Math.floor(a * 4) % 2) continue; ctx.fillStyle = '#7fd6ff';
+      ctx.fillRect(Math.round(x + Math.cos(a) * 16), Math.round(y + Math.sin(a) * 5), 1, 1); } }
+  for (const f of fx) if (f.type === 'ghost') { const v = f.v || HERO[f.up ? 'back' : 'front']; ctx.save(); ctx.globalAlpha = 0.35 * (1 - f.t / f.dur);
+    ctx.translate(Math.round(f.x), Math.round(f.y)); if (f.fl !== undefined ? f.fl : f.face < 0) ctx.scale(-1, 1); ctx.drawImage(v.white, -Math.round(v.cx), -v.fy); ctx.restore(); }
+  for (const o of bodies) drawSprite(o);
+  { // 가려진 주인공 비치기 — 발이 더 아래인(앞에 그려진) 적이 몸에 겹치면 윤곽만 위에 다시 그린다(정본 칸은 그대로 · 화면 처리)
+    const { v, dx, dy, fl } = heroPose(hero);
+    const hid = enemies.some(e => !e.dead && e.y > hero.y && Math.abs(e.x - hero.x) < 26 && e.y - hero.y < v.fy + 10);
+    if (hid && !dead) { ctx.save(); ctx.translate(Math.round(hero.x) + dx, Math.round(hero.y) + dy); if (fl) ctx.scale(-1, 1);
+      ctx.globalAlpha = 0.7; ctx.drawImage(v.line, -Math.round(v.cx) - 1, -v.fy - 1); ctx.globalAlpha = 0.25; ctx.drawImage(v.img, -Math.round(v.cx), -v.fy); ctx.restore(); } }
+  // 적 체력 줄(맞은 놈만)
+  for (const e of enemies) if (!e.dead && (e.hp < e.maxHp || e.elite) && !e.guard) { const sp = SPR[e.kind], x = Math.round(e.x) - 10, y = Math.round(e.y) - sp.fy + 4;
+    ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, 22, 4); ctx.fillStyle = '#4a0d12'; ctx.fillRect(x, y, 20, 2); ctx.fillStyle = e.elite ? '#f0c24a' : '#e0484a';   /* B-56 정예 = 금색 · 처음부터 보인다 */ ctx.fillRect(x, y, Math.max(1, Math.round(20 * e.hp / e.maxHp)), 2); }
+  // 투사체 · 효과 · 조각
+  for (const p of projs) { const x = Math.round(p.x), y = Math.round(p.y);
+    if (p.petal) { const a = Math.atan2(p.vy, p.vx), c = Math.cos(a), sn = Math.sin(a), q = (u, v, w, h, col) => { ctx.fillStyle = col; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillRect(u, v, w, h); ctx.restore(); };   /* 🔄 2026-12-05 크게 · 날아가는 쪽으로 긴 꽃잎(13 × 6) — 9 칸 십자는 연꽃 몸에 붙어 안 보였다(아침 촬영) */
+      q(-6, -3, 13, 6, '#10304c'); q(-5, -2, 11, 4, '#7fc4ee'); q(-1, -1, 6, 2, '#e8f6ff'); q(5, -1, 2, 2, '#ffffff'); continue; }   // 크게 · 어두운 테(눈 위에서 보이게)   // 🆕 B-68 얼음 꽃잎
+    ctx.fillStyle = '#7a1a08'; ctx.fillRect(x - 3, y - 2, 6, 4); ctx.fillRect(x - 2, y - 3, 4, 6);
+    ctx.fillStyle = '#ff9d3c'; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = '#fff1a8'; ctx.fillRect(x - 1, y - 1, 2, 2); }
+  drawSkillsAir();   // B-57
+  if (intro && intro.swordObj && hero.nudgeShow > 0 && Math.floor(time * 4) % 2 === 0) { const sx = Math.round(intro.swordObj.x), sy = Math.round(intro.swordObj.y) - 44 - Math.round(Math.sin(time * 6) * 2);   // 식칼 위 아래로 향한 화살표(칸)
+    for (let k = 0; k < 7; k++) { ctx.fillStyle = '#0b0b10'; ctx.fillRect(sx - (7 - k) - 1, sy + k - 1, (7 - k) * 2 + 2, 3); } for (let k = 0; k < 7; k++) { ctx.fillStyle = k < 2 ? '#ffffff' : '#ff9a8a'; ctx.fillRect(sx - (7 - k), sy + k, (7 - k) * 2, 1); } }
+  for (const f of fx) drawFx(f);
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+  ctx.globalAlpha = 1;
+  if (intro) introDrawBubble(); else talkDraw();
+  // 화면 공간
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (DATA.feel.snow !== false) drawSnow();
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+  vg.addColorStop(0, 'rgba(4,10,20,0)'); vg.addColorStop(1, 'rgba(4,10,20,0.72)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  // 바닥 아이템 이름
+  ctx.font = 'bold 12px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const d of drops) { const s = toScreen(d.x, d.y - 14 - d.z), ra = DATA.loot.rarity[d.item.rarity], tw = ctx.measureText(d.item.name).width;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(s.x - tw / 2 - 4, s.y - 8, tw + 8, 16); ctx.fillStyle = ra.col; ctx.fillText(d.item.name, s.x, s.y); }
+  // B-56 정예 이름표
+  ctx.font = 'bold 11px "Malgun Gothic",sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+  for (const e of enemies) if (e.elite && !e.dead) { const s = toScreen(e.x, e.y - SPR[e.kind].fy - 4); ctx.strokeText('정예', s.x, s.y); ctx.fillStyle = '#f0c24a'; ctx.fillText('정예', s.x, s.y); }
+  // 피해 숫자
+  for (const n of nums) { const s = toScreen(n.x, n.y - n.t * 40), a = Math.max(0, 1 - Math.max(0, n.t - 0.45) / 0.35);
+    ctx.globalAlpha = a; ctx.font = `bold ${n.crit ? 20 : 14}px "Malgun Gothic",sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+    ctx.strokeText(n.v, s.x, s.y); ctx.fillStyle = n.col; ctx.fillText(n.v, s.x, s.y); }
+  ctx.globalAlpha = 1;
+  if (BOT) { ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#ffd84a'; ctx.fillText('봇 플레이 중 (F2)', 12, H - 14); }
+}
+function toScreen(x, y) { return { x: (x - cam.x) * zoom, y: (y - cam.y) * zoom }; }
+function drawDrop(d) {
+  const ra = d.item.rarity, x = Math.round(d.x), y = Math.round(d.y);
+  if (ra >= 2) {   // 빛기둥 — 전설은 굵고 높게
+    const hgt = ra === 3 ? 150 : 40, wd = ra === 3 ? 3 : 1, a = 0.25 + 0.15 * Math.sin(d.t * 5);
+    ctx.globalAlpha = a; ctx.fillStyle = DATA.loot.rarity[ra].col; ctx.fillRect(x - wd, y - hgt, wd * 2 + 1, hgt);
+    ctx.globalAlpha = a * 0.5; ctx.fillRect(x - wd - 2, y - hgt * 0.6, wd * 2 + 5, hgt * 0.6); ctx.globalAlpha = 1;
+  }
+  shadow(d.x, d.y, 6);
+  ctx.drawImage(ICON[d.item.slot + ra], x - 6, y - 12 - Math.round(d.z));
+}
+function drawPortal() {
+  const p = portal, x = Math.round(p.x), y = Math.round(p.y);
+  for (let i = 0; i < 3; i++) { const r = 14 + i * 5 + Math.sin(p.t * 4 + i) * 2; ctx.globalAlpha = 0.7 - i * 0.2;
+    for (let a = 0; a < Math.PI * 2; a += 0.05) { const aa = a + p.t * (2 - i * 0.6); ctx.fillStyle = (Math.floor(a * 6) % 2) ? '#9fe3ff' : '#6a3cff';
+      ctx.fillRect(Math.round(x + Math.cos(aa) * r), Math.round(y + Math.sin(aa) * r * 0.5), 1, 1); } }
+  ctx.globalAlpha = 0.25 + 0.1 * Math.sin(p.t * 6); ctx.fillStyle = '#9fe3ff'; ctx.fillRect(x - 2, y - 120, 5, 120); ctx.globalAlpha = 1;
+}
+function drawFx(f) {
+  if (f.type === 'essence') { const p = Math.min(1, f.t / f.dur), e = p * p, x = f.x + (hero.x - f.x) * e + Math.sin(p * 9 + f.k) * 10 * (1 - p), y = f.y + (hero.y - 28 - f.y) * e - Math.sin(p * Math.PI) * 26;
+    ctx.fillStyle = '#7fe7ff'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); ctx.fillStyle = '#e8fbff'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); return; }
+  const p = f.t / f.dur;
+  if (f.type === 'slash') {
+    const a0 = f.ang - f.half, sweep = f.half * 2 * Math.min(1, p * 2.2), tail = Math.max(0, sweep - f.half * 1.4);
+    ctx.globalAlpha = 1 - Math.max(0, p - 0.45) / 0.55;
+    pxArc(f.x, f.y, Math.round(f.r * 0.55), Math.round(f.r * 0.62), a0 + tail, a0 + sweep, '#4a8fd0');
+    ctx.globalAlpha *= 0.6;   // 가운데 넓은 띠는 반투명 — 불투명이면 무리 · 주인공을 덮는다(2026-12-01 화면 실측)
+    pxArc(f.x, f.y, Math.round(f.r * 0.63), Math.round(f.r * 0.86), a0 + tail, a0 + sweep, '#cfe8f7');
+    ctx.globalAlpha = 1 - Math.max(0, p - 0.45) / 0.55;
+    pxArc(f.x, f.y, Math.round(f.r * 0.87), Math.round(f.r * 0.92), a0 + tail + 0.1, a0 + sweep, '#ffffff');
+    ctx.globalAlpha = 1;
+  } else if (f.type === 'whirl') {
+    // 바닥에 눕힌 가는 고리 두 줄(탑뷰) — 세운 굵은 원은 여러 번 겹치면 화면 한가운데를 흰 덩어리로 덮었다(2026-12-01)
+    const gy = f.y + 18;   // 발 높이(f.y 는 몸 가운데)
+    ctx.globalAlpha = 0.75 * (1 - p);
+    pxArc(f.x, gy, Math.round(f.r * (0.6 + p * 0.4)), Math.round(f.r * (0.6 + p * 0.4)) + 1, p * 9, p * 9 + Math.PI * 1.6, '#cfe8f7', 0.5);
+    pxArc(f.x, gy, Math.round(f.r * (0.85 + p * 0.15)), Math.round(f.r * (0.85 + p * 0.15)), p * 9 + 3, p * 9 + 3 + Math.PI * 1.2, '#ffffff', 0.5);
+    ctx.globalAlpha = 1;
+  } else if (f.type === 'gust') {   // 🆕 2026-12-05 우는 넋 얼음 숨 — 부채꼴 전체가 한 번 하얗게 쓸린다
+    const rr = Math.round(f.r * (0.55 + 0.45 * Math.min(1, p * 2.5)));
+    ctx.globalAlpha = 0.42 * (1 - p); pxArc(f.x, f.y, 0, rr, f.ang - f.half, f.ang + f.half, '#dff2ff');
+    ctx.globalAlpha = 0.9 * (1 - p); pxArc(f.x, f.y, rr - 3, rr, f.ang - f.half, f.ang + f.half, '#ffffff'); ctx.globalAlpha = 1;
+  } else if (f.type === 'thrust') {   // 🆕 2026-12-05 옥졸 창 — 찌르는 순간 줄 끝까지 창 자국
+    const L = f.L * Math.min(1, p * 4), c = Math.cos(f.ang), s = Math.sin(f.ang), x0 = f.x + c * 14, y0 = f.y - 12 + s * 14, x1 = f.x + c * L, y1 = f.y - 12 + s * L;
+    ctx.globalAlpha = 1 - p * p; ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#1b1f26'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.strokeStyle = '#e8edf2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x1) - 2, Math.round(y1) - 2, 4, 4); ctx.globalAlpha = 1;
+  } else if (f.type === 'nova') {
+    ctx.globalAlpha = 1 - p; pxArc(f.x, f.y, Math.round(f.r * p * 0.9), Math.round(f.r * p), 0, Math.PI * 2, f.col); ctx.globalAlpha = 1;
+  } else if (f.type === 'frost') {   // B-57 서리 터짐 — 바닥 층(drawSkillsFloor)에서 그린다 · 몸을 덮지 않게
+  } else if (f.type === 'spike') {   // B-57 얼음 가시 — 땅에서 솟았다 가라앉는 뾰족 칸
+    const h = Math.round(32 * Math.sin(Math.min(1, p * 2.2) * Math.PI / 2) * (p > 0.7 ? (1 - p) / 0.3 : 1)), x0 = Math.round(f.x), y0 = Math.round(f.y);   // 🔄 22 → 32(게임 크기에서 작았다)
+    for (const [dx, hh] of [[-8, 0.6], [0, 1], [7, 0.75]]) { const H = Math.round(h * hh); for (let k = 0; k < H; k++) { const w = Math.max(1, Math.round((H - k) / H * 6)); ctx.fillStyle = k > H - 3 ? '#ffffff' : (dx < 0 ? '#8fd8ff' : '#cfe8f7'); ctx.fillRect(x0 + dx - (w >> 1), y0 - k, w, 1); } }
+  } else if (f.type === 'blinkline') {   // B-57 그림자 걸음 — 지나간 길에 검은 선 + 흰 틈
+    ctx.globalAlpha = 1 - p; const L = Math.hypot(f.x2 - f.x, f.y2 - f.y), n = Math.ceil(L / 2);
+    for (let k = 0; k <= n; k++) { const x = Math.round(f.x + (f.x2 - f.x) * k / n), y = Math.round(f.y + (f.y2 - f.y) * k / n); ctx.fillStyle = '#0b0b10'; ctx.fillRect(x, y - 1, 2, 3); if (k % 3 === 0) { ctx.fillStyle = '#e8f2fa'; ctx.fillRect(x, y, 2, 1); } }
+    ctx.globalAlpha = 1;
+  } else if (f.type === 'ring') {
+    ctx.globalAlpha = 1 - p; const r = Math.round(f.r + (f.r2 - f.r) * p); pxArc(f.x, f.y, r - 1, r, 0, Math.PI * 2, f.col); ctx.globalAlpha = 1;
+  }
+}
+
+// ─── UI ───────────────────────────────────────────────────────────
+let bannerT = 0;
+function banner(t, col) { const b = $('banner'); b.textContent = t; b.style.color = col || '#fff'; b.style.opacity = 1; bannerT = 2.2; }
+function toast(it) { if (it.rarity >= 2) banner(`${DATA.loot.rarity[it.rarity].name}! ${it.name}`, DATA.loot.rarity[it.rarity].col); }
+// 구슬(체력 · 기력) — 36칸 도트를 3배로(칸 그대로) · 액체가 아래부터 차오른다 · 위쪽 빈 유리 · 왼쪽 위 빛
+const ORB_HP = ['#2a0607', '#5a0c10', '#8f1a1f', '#c42a2c', '#e8594e'], ORB_MP = ['#06131f', '#0f2b45', '#1d4f78', '#3f86b0', '#9fd3ef'];
+const ORB_LAST = {};
+function drawOrb(id, v, P) {
+  const key = Math.round(clamp(v, 0, 1) * 30); if (ORB_LAST[id] === key) return; ORB_LAST[id] = key;
+  const c = $(id), g = c.getContext('2d'), N = 36, cx = 17.5, r = 15.5, lvl = N - 2 - key; g.clearRect(0, 0, N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const d = Math.hypot(x - cx, y - cx);
+    if (d > r + 2) continue;
+    let col;
+    if (d > r) col = (x + y < 34) ? '#8a7650' : '#3b2f1e';                       // 테두리 쇠(위 · 왼쪽이 밝다)
+    else if (d > r - 1) col = '#120d09';
+    else if (y >= lvl + 2) { const t = (y - lvl) / Math.max(1, N - lvl); const k = Math.min(4, Math.floor((1 - t) * 3.2 + ((x * 7 + y * 3) % 4 === 0 ? 0.6 : 0)) + (d < r * 0.55 ? 1 : 0)); col = P[Math.max(1, Math.min(4, k))]; }
+    else if (y >= lvl) col = P[4];                                                  // 물결 위 줄(밝은 테)
+    else col = (d < r * 0.8 && (x + y) % 9 === 0) ? '#1a1d24' : '#0b0d12';         // 빈 유리
+    g.fillStyle = col; g.fillRect(x, y, 1, 1);
+  }
+  g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(10, 8, 3, 1); g.fillRect(9, 9, 2, 2); g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(12, 9, 4, 1);
+}
+// 미니맵 — 맵 그림을 줄여(주인공 둘레 · 0.11배) · 주인공 점 · 깬 적 · 꼭대기 표지
+let miniT = 0;
+function drawMini() {
+  const c = $('mini'), g = c.getContext('2d'), Wm = c.width, Hm = c.height;
+  g.imageSmoothingEnabled = true; g.fillStyle = '#05070b'; g.fillRect(0, 0, Wm, Hm);
+  if (!(WORLD && DATA.arena === WORLD_ARENA && WORLDIMG)) { $('mm').style.display = 'none'; return; }
+  $('mm').style.display = 'block';
+  const S = 0.11, vw = Wm / S, vh = Hm / S, x0 = hero.x - vw / 2, y0 = hero.y - vh / 2;
+  g.globalAlpha = 0.9; g.drawImage(WORLDIMG, x0, y0, vw, vh, 0, 0, Wm, Hm); g.globalAlpha = 1;
+  const P = (x, y) => [(x - x0) * S, (y - y0) * S];
+  g.strokeStyle = 'rgba(232,217,168,0.35)'; g.lineWidth = 1; g.beginPath(); WORLD.path.forEach(([x, y], i) => { const [a, b] = P(x, y); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke();   // 길
+  for (const e of enemies) if (!e.dead && !e.sleep) { const [a, b] = P(e.x, e.y); g.fillStyle = e.guard ? '#ff8a3a' : '#e04848'; g.fillRect(Math.round(a) - 1, Math.round(b) - 1, 2, 2); }
+  if (guardian && !guardian.dead) { let [a, b] = P(guardian.x, guardian.y); const cl = a < 4 || b < 4 || a > Wm - 4 || b > Hm - 4;
+    a = clamp(a, 4, Wm - 4); b = clamp(b, 4, Hm - 4); g.fillStyle = '#ff9a4a'; g.beginPath(); g.moveTo(a, b - 4); g.lineTo(a + 3, b); g.lineTo(a, b + 4); g.lineTo(a - 3, b); g.fill(); if (cl) { g.strokeStyle = '#ff9a4a'; g.strokeRect(a - 4, b - 4, 8, 8); } }
+  g.fillStyle = '#fff'; g.fillRect(Wm / 2 - 1, Hm / 2 - 1, 3, 3);
+  g.strokeStyle = '#4a3e2c'; g.lineWidth = 2; g.strokeRect(1, 1, Wm - 2, Hm - 2);
+}
+function setBar(id, v) { $(id).firstElementChild.style.width = (clamp(v, 0, 1) * 100).toFixed(1) + '%'; }
+function hud(dt) {
+  if (WORLD && DATA.arena === WORLD_ARENA) {   // 설산 — 몇 단까지 올라왔나 · 막대 = 꼭대기까지(길 점 기준)
+    const P = WORLD.path; let bi = 0, bd = 1e9; P.forEach(([x, y], i) => { const dd = Math.hypot(x - hero.x, y - hero.y); if (dd < bd) { bd = dd; bi = i; } });
+    hero.best = Math.max(hero.best || 0, bi / (P.length - 1));
+    $('tlrift').firstChild.textContent = '설산 '; $('lv').textContent = ((hero.lv || 1) % 200) + '단'; $('lvbest').textContent = riftLv > 1 ? `· ${riftLv}회째` : '';
+    $('lv').nextSibling.textContent = ' '; setBar('prog', hero.best);
+    const M = runMaps[mapIdx] || DATA.zone1.start; $('tlrift').firstChild.textContent = `${mapIdx + 1}/${runMaps.length || 1} ${M.name} `;   // B-50 · B-51
+    $('obj').textContent = M.boss ? (guardian && !guardian.dead ? `◆ 끝의 수호자를 쓰러뜨려라 · ${Math.round(hero.best * 100)}%` : '◆ 얼음 설산을 넘었다') : (portal ? '◆ 길이 열렸다 — 길 끝으로' : (altars.some(o => o.fixed && o.lit && !o.used) ? '◆ 믿음의 불이 켜졌다 — 화로로' : `◆ 끝 무리를 치워라 · ${Math.round(hero.best * 100)}%`))   /* 🔄 2026-12-05 B-67 에 맞춘다 — 불이 켜진 뒤에도 옛 글이 남았다(QA 담당) */;
+  } else {
+  $('lv').textContent = riftLv; $('lvbest').textContent = bestLv > riftLv ? `(최고 ${bestLv - 1})` : '';
+  setBar('prog', guardian ? 1 : progress / 100); }
+  $('plv').textContent = pLevel; $('xptxt').textContent = `${xp}/${xpNeed(pLevel)}`; setBar('xp', xp / xpNeed(pLevel));
+  setBar('hp', hero.hp / ST.life); $('hptxt').textContent = `${Math.ceil(hero.hp)} / ${ST.life}`;
+  miniT -= dt; if (miniT <= 0) { miniT = 0.15; drawMini(); }
+  for (const el of document.querySelectorAll('#bot .sk')) el.classList.toggle('off', !equip.weapon);   // B-22 맨손 — 기술 칸을 흐리게 · 🔄 옛 판은 style 을 한 번 쓰면 :not([style]) 에서 빠져 첫 값(0.3)에 굳었다
+  for (let i = 0; i < 4; i++) { const id = hero.slots[i], el = $('sk' + (i + 1)); if (!id) { el.firstElementChild.style.height = '0%'; continue; }   // B-57 칸마다 재사용(B-60)
+    const lv = hero.slv[id] || 1, cd = skillCd(id, lv); el.firstElementChild.style.height = clamp(hero.scd[i] / cd, 0, 1) * 100 + '%'; }   // B-60 재사용만
+  { const el = $('skr'); el.firstElementChild.style.height = (hero.heavyN > 0 ? 0 : clamp(1 - hero.heavyRe / heavyReT(), 0, 1) * 100) + '%'; el.querySelector('.cnt').textContent = hero.heavyN; }   // B-61 남은 충전 · 0 이면 다음 한 칸까지 가린다
+  { const st = hero.atkT > 0 && hero.atkDef !== DATA.hero.heavy ? hero.combo + 1 : (hero.comboOpen > 0 ? hero.combo + 1 : 0);   // 4연타 점(몇 번째까지 했나)
+    const pe = $('pips'); if (pe.dataset.n !== String(st)) { pe.dataset.n = st; pe.innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < st ? 'on' : ''}"></i>`).join(''); } }
+  { const el = $('skd'); el.firstElementChild.style.height = (hero.dashN > 0 ? 0 : clamp(1 - hero.dashRe / dashReT(), 0, 1) * 100) + '%'; el.querySelector('.cnt').textContent = hero.dashN; }   // B-61
+  const bs = $('boss'); if (guardian && !guardian.dead && !guardian.sleep) { bs.style.display = 'block'; $('bossname').textContent = WORLD && DATA.arena === WORLD_ARENA ? guardian.d.name : `${guardian.d.name} — ${riftLv}단계`;   /* 🔄 QA #7 — 설산엔 «단계»가 없다 */ bs.querySelector('.bar>i').style.width = (guardian.hp / guardian.maxHp * 100) + '%'; } else bs.style.display = 'none';
+  if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').style.opacity = 0; }
+}
+
+// ─── P-15 공양 — 셋 중 하나 ───────────────────────────────────────
+function openOffer(a) {
+  const pool = DATA.offer.powers.filter(p => !(p.uq && boons.includes(p.id)));
+  const fams = [...new Set(pool.map(p => p.fam))].sort(() => rnd() - 0.5).slice(0, DATA.offer.choices);   // 갈래가 겹치지 않게
+  const pickd = fams.map(f => pick(pool.filter(p => p.fam === f)));
+  // 🆕 B-57 — 셋 중 마지막 자리에 스킬 하나(가진 스킬은 «강화» · 다 큰 스킬은 빼고) · 첫 자리는 늘 강화라 QA 봇(첫 카드)은 옛 판과 같다
+  const sk = Object.keys(DATA.skills).filter(id => (hero.slv[id] || 0) < DATA.skillMax);
+  if (sk.length && pickd.length) { const id = sk[Math.floor(rnd() * sk.length)], S = DATA.skills[id], lv = hero.slv[id] || 0;
+    pickd[pickd.length - 1] = { id: 'sk_' + id, skill: id, fam: '스킬', name: S.name + (lv ? ` ${lv + 1}단계` : ''), desc: S.desc + ` · 재사용 ${S.cd}초`,
+      note: lv ? '가진 스킬 — 강화(피해 +30% · 재사용 −10%)' : (hero.slots.includes(null) ? `${hero.slots.indexOf(null) + 1}번 칸에 들어간다` : '칸이 다 찼다 — 바꿀 칸을 고른다') }; }
+  offerOpen = { a, list: pickd };
+  const el = $('offer'); el.innerHTML = `<div class="oh">믿음 — 셋 중 하나를 고른다 <span class="dim">(1 · 2 · 3 또는 클릭)</span></div><div class="ocards">` +
+    pickd.map((p, i) => `<div class="oc" data-i="${i}" style="--fc:${DATA.offer.fam[p.fam]}"><div class="of">${p.fam}</div><div class="on">${p.name}</div><div class="od">${p.desc}</div><div class="ow">${p.skill ? p.note : '누군가 올린 ' + p.fam + (boons.includes(p.id) ? ' · 또 받는다' : '')}</div><kbd>${i + 1}</kbd></div>`).join('') + '</div>';
+  el.style.display = 'block';
+}
+function takeOffer(i) {
+  if (!offerOpen) return;
+  if (offerOpen.replace) { if (i < 0 || i > 3) return; const id = offerOpen.replace; if (hero.slots[i]) delete hero.slv[hero.slots[i]]; hero.slots[i] = id; hero.slv[id] = 1; hero.scd[i] = 0; offerOpen.a.used = true; offerOpen = null; $('offer').style.display = 'none'; skillTaken(id, `${i + 1}번 칸`); return; }   // B-57 바꿀 칸
+  const p = offerOpen.list[i]; if (!p) return;
+  if (p.skill) {   // 🆕 B-57 스킬 카드
+    const id = p.skill;
+    if (hero.slv[id]) { hero.slv[id]++; offerOpen.a.used = true; offerOpen = null; $('offer').style.display = 'none'; skillTaken(id, `${hero.slv[id]}단계`); return; }
+    const e = hero.slots.indexOf(null);
+    if (e >= 0) { hero.slots[e] = id; hero.slv[id] = 1; hero.scd[e] = 0; offerOpen.a.used = true; offerOpen = null; $('offer').style.display = 'none'; skillTaken(id, `${e + 1}번 칸`); return; }
+    offerOpen.replace = id; const el = $('offer');
+    el.innerHTML = `<div class="oh">${DATA.skills[id].name} — 바꿀 칸을 고른다 <span class="dim">(1 · 2 · 3 · 4 또는 클릭)</span></div><div class="od" style="margin:-4px 0 10px;color:#c9d6e3;font-size:12px">${DATA.skills[id].desc} · 재사용 ${DATA.skills[id].cd}초</div><div class="ocards">` +   /* 🔄 2026-12-05 무엇으로 바꾸는지 설명을 같이(QA 2차 — 이름만 보였다) */
+      hero.slots.map((sid, k) => `<div class="oc" data-i="${k}" style="--fc:${DATA.offer.fam.스킬}"><div class="of">${k + 1}번 칸</div><div class="on">${DATA.skills[sid].name} ${hero.slv[sid]}단계</div><div class="od">이 칸을 비우고 ${DATA.skills[id].name}</div><kbd>${k + 1}</kbd></div>`).join('') + '</div>';
+    return;
+  }
+  boons.push(p.id); offerOpen.a.used = true; offerOpen = null; $('offer').style.display = 'none'; restat(); renderBoons(); for (const k of ['Digit1', 'Digit2', 'Digit3', 'Digit4']) keys.delete(k);
+  if (!offerSeen) { offerSeen = true; heroSay(DATA.offer.firstLine, 3.2); }   // 🔄 QA #3 — 창이 열릴 때 말하면 작은 창에서 창 뒤에 숨었다 → 받은 뒤에
+  banner(`${p.fam} — ${p.name}`, DATA.offer.fam[p.fam]); fx.push({ type: 'ring', x: hero.x, y: hero.y, r: 8, r2: 54, t: 0, dur: 0.5, col: DATA.offer.fam[p.fam] });
+}
+const SKICON = {};   // B-57 스킬 그림 — 🔸 코드로 그린 32칸 도트(그림은 나중에) · 회전베기는 옛 그림
+function skillIcon(id) {
+  if (id === 'whirl') return 'assets/icons/whirl.png'; if (SKICON[id]) return SKICON[id];
+  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), px = (x, y, col, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const W = '#ffffff', I = '#cfe8f7', B = '#8fd8ff', D = '#3a6f8f', K = '#0b0b10', S = '#cfd8e0', H = '#3a2418';
+  if (id === 'knives') for (const [ox, oy, dx, dy] of [[6, 24, 1, -1], [13, 26, 0.5, -1], [22, 26, -0.2, -1]]) for (let k = 0; k < 14; k++) px(Math.round(ox + dx * k), Math.round(oy + dy * k), k < 4 ? H : k > 11 ? W : S, 2, 2);
+  else if (id === 'spikes') for (const [x0, h0] of [[4, 10], [12, 16], [20, 22], [27, 14]]) for (let k = 0; k < h0; k++) { const w = Math.max(1, Math.round((h0 - k) / h0 * 5)); px(x0 - (w >> 1), 28 - k, k > h0 - 3 ? W : (x0 < 16 ? B : I), w, 1); }
+  else if (id === 'frost') { for (let a = 0; a < 6; a++) { const ca = Math.cos(a * Math.PI / 3), sa = Math.sin(a * Math.PI / 3); for (let k = 2; k < 13; k++) px(Math.round(16 + ca * k), Math.round(16 + sa * k), k > 9 ? W : I, 2, 2); px(Math.round(16 + ca * 8 - sa * 3), Math.round(16 + sa * 8 + ca * 3), B, 2, 2); px(Math.round(16 + ca * 8 + sa * 3), Math.round(16 + sa * 8 - ca * 3), B, 2, 2); } px(14, 14, W, 4, 4); }
+  else if (id === 'blink') { for (const [ox, al, col] of [[2, 0.35, D], [8, 0.6, D], [15, 1, B]]) { g.globalAlpha = al; px(ox + 3, 5, col, 6, 6); px(ox + 2, 11, col, 8, 11); px(ox + 3, 22, col, 3, 6); px(ox + 7, 22, col, 3, 6); } g.globalAlpha = 1; px(19, 6, W, 2, 2); for (let k = 0; k < 24; k += 3) px(2 + k, 17, W, 2, 1); }
+  else if (id === 'storm') { for (let k = 0; k < 3; k++) for (let a = 0; a < 4.2; a += 0.12) { const r = 4 + k * 4 + a * 1.2; px(Math.round(16 + Math.cos(a + k * 2) * r), Math.round(16 + Math.sin(a + k * 2) * r * 0.8), k === 1 ? W : B, 2, 2); } }
+  return (SKICON[id] = c.toDataURL());
+}
+function renderSkills() {   // B-57
+  for (let i = 0; i < 4; i++) { const id = hero.slots[i], el = $('sk' + (i + 1)); if (!el) continue; el.classList.toggle('empty', !id);
+    const img = el.querySelector('.ski'); if (id) { const lv = hero.slv[id] || 1, src = skillIcon(id); if (img.__src !== src) { img.__src = src; img.src = src; } el.title = `${DATA.skills[id].name}${lv > 1 ? ' ' + lv + '단계' : ''} — ${DATA.skills[id].desc} · 재사용 ${skillCd(id, lv).toFixed(1)}초`; } else el.title = '빈 칸 — 믿음에서 스킬을 얻는다'; }
+}
+function skillTaken(id, where) {   // B-57
+  for (const k of ['Digit1', 'Digit2', 'Digit3', 'Digit4']) keys.delete(k);   // 고를 때 누른 숫자가 바로 스킬로 나가지 않게
+  if (!offerSeen) { offerSeen = true; heroSay(DATA.offer.firstLine, 3.2); }
+  banner(`스킬 — ${DATA.skills[id].name} · ${where}`, DATA.offer.fam.스킬); fx.push({ type: 'ring', x: hero.x, y: hero.y, r: 8, r2: 54, t: 0, dur: 0.5, col: DATA.offer.fam.스킬 }); renderSkills();
+}
+function renderBoons() {
+  const el = $('boons'); if (!boons.length) { el.style.display = 'none'; return; } el.style.display = 'block';
+  const cnt = {}; boons.forEach(id => cnt[id] = (cnt[id] || 0) + 1);
+  el.innerHTML = Object.keys(cnt).map(id => { const p = DATA.offer.powers.find(q => q.id === id); return `<div class="bn" title="${p.desc}" style="--fc:${DATA.offer.fam[p.fam]}"><b>${p.fam}</b> ${p.name}${cnt[id] > 1 ? ' ×' + cnt[id] : ''}</div>`; }).join('');
+}
+$('offer').addEventListener('click', e => { const c = e.target.closest('.oc'); if (c) takeOffer(+c.dataset.i); });
+addEventListener('keydown', e => { if (e.repeat) return; if (offerOpen && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code) && (offerOpen.replace || e.code !== 'Digit4')) takeOffer(+e.code.slice(5) - 1); });   // B-57 바꿀 칸은 1 ~ 4
+
+// ─── 돌리기 ───────────────────────────────────────────────────────
+let last = 0, fps = 0, errShown = 0;
+function showErr(err) {   // 🆕 2026-12-04 오류를 화면 위에 빨갛게 — 형이 그 글을 알려 주면 원인을 바로 찾는다(같은 오류는 한 번만)
+  const msg = String(err && (err.stack || err.message) || err).split(String.fromCharCode(10)).slice(0, 3).join(' | ');
+  if (errShown > 3) return; errShown++; console.error(err);
+  let el = document.getElementById('errbox'); if (!el) { el = document.createElement('div'); el.id = 'errbox'; el.style.cssText = 'position:absolute;left:8px;top:40px;right:8px;z-index:50;background:rgba(60,0,0,.85);color:#ffd0d0;font:12px monospace;padding:6px 8px;border:1px solid #ff6b6b;white-space:pre-wrap;pointer-events:none'; document.body.appendChild(el); }
+  el.textContent = '⚠ 게임 오류(이 글을 알려 주세요): ' + msg;
+}
+addEventListener('error', e => showErr(e.error || e.message));
+function stepWorld(dt) {   // 한 프레임 — 루프와 빨리 감기(__ff)가 같은 길을 탄다
+  if (hitstop > 0) hitstop -= dt;
+  else {
+    update(dt);
+    for (const f of fx) f.t += dt; fx = fx.filter(f => f.t < f.dur);
+    for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; } parts = parts.filter(p => p.t < p.life);
+    for (const n of nums) n.t += dt; nums = nums.filter(n => n.t < 0.8);
+  }
+  shake = Math.max(0, shake - dt * 30);
+}
+// 확인용 빨리 감기 — 🔴 update() 만 부르면 효과 · 숫자가 안 사라지고 쌓여 화면이 실제보다 지저분하게 찍힌다(2026-12-01 실측 오진)
+if (LOCAL) window.__ff = sec => { for (let i = 0; i < Math.round(sec * 60); i++) stepWorld(1 / 60); draw(); return window.__h(); };
+function tick(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; fps = fps * 0.95 + (1 / Math.max(dt, 0.001)) * 0.05;
+  requestAnimationFrame(tick);   // 🔄 2026-12-04 먼저 다음 프레임을 건다 — 한 프레임에서 오류가 나도 게임이 멈추지 않게(형 «전투가 안대는데 · 스킬도 안 써지고»)
+  const frozen = paused || (invOpen && !BOT) || !!offerOpen;   // P-15 — 고르는 동안 멈춘다
+  try { if (!frozen) stepWorld(dt); draw(); hud(dt); } catch (err) { showErr(err); }
+}
+// 자동 확인용 — 화면 · 수치를 밖에서 읽는다(QA)
+if (LOCAL) window.__h = () => ({ riftLv, bestLv, progress, pLevel, xp, hp: hero && Math.round(hero.hp), life: ST && ST.life, dps: ST && Math.round(ST.dps),
+  enemies: enemies.filter(e => !e.dead).length, drops: drops.length, bag: bag.length, equip: Object.fromEntries(Object.entries(equip).map(([k, v]) => [k, v && v.name])),
+  guardian: !!(guardian && !guardian.dead), portal: !!portal, dead, zoom, fps: Math.round(fps), time: Math.round(time) });
+
+
+// ─── 시작 장면(B-21 · 2026-12-02) ─────────────────────────────────
+// 형이 쓴 순서: 절벽 위 앙상한 나무 아래 누워 있다 → «으으으… 춥다… 난방기가 또 고장났나…» 하며 일어남 → 둘러보고 «어 여긴 어디지…?»
+//   → WASD 이동 안내 → 조금 가면 적 → 공격 → 쓰러뜨리면 정수(= 경험치) → 동쪽 길 끝에서 지금의 던전으로
+let intro = null, ARENA_MAIN = null;
+// 말풍선 — 시작 장면 밖에서도(B-40 절벽 끝 등) · 시작 장면 안에서는 say() 를 쓴다
+let talk = null, edgeCd = 0;
+// 🆕 QA #5(2026-12-02 밤) — 죽고 다시 깨어나면 누워 있다 일어나며 «…또 자고 일어났네.»(B-5 · B-16 · play_scenario 1-6) · 첫 시작 장면보다 짧게
+//   🔄 2026-12-03 식칼 든 채 일어나는 판(liek · getupk)을 쓴다 — 옛 판은 맨손이라 일어선 순간 식칼이 생겼다
+let rewake = null;
+function startRewake() { if (!WORLD || intro) return; rewake = { t: 0, phase: 'lie', pose: (INTROIMG.liek || INTROIMG.lie)[0] }; edgeCd = 3; }   // 🔄 2026-12-03 식칼 든 채(liek · getupk)
+function rewakeUpdate(dt) {
+  const it = rewake, ms = 0.1; it.t += dt;
+  if (it.phase === 'lie') { if (it.t > 0.5 && !it.said) { it.said = 1; heroSay(DATA.intro.lines.rewake, 2.6); } if (it.t > 1.3) { it.phase = 'getup'; it.t = 0; } }
+  else { const i = Math.floor(it.t / ms); it.pose = (INTROIMG.getupk || INTROIMG.getup)[Math.min(i, DATA.intro.hero.n.getup - 1)]; if (i >= DATA.intro.hero.n.getup) { rewake = null; hero.anim = 0; } }
+}
+function heroSay(text, dur) { if (intro) say(text, dur); else talk = { text, t: 0, dur }; }
+function talkDraw() {
+  const el = $('bubble'), b = talk; if (!b) { el.style.display = 'none'; return; }
+  el.textContent = b.text.slice(0, Math.max(1, Math.min(b.text.length, Math.floor(b.t * 16)))); el.style.display = 'block';
+  const p = toScreen(hero.x, hero.y - (rewake && rewake.phase === 'lie' ? 34 : 74)); el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.opacity = b.t > b.dur - 0.4 ? Math.max(0, (b.dur - b.t) / 0.4) : 1;
+}
+// B-40 — 깨어난 절벽의 남쪽 끝에 서면 내려다보고 물러선다(첫 탈출 전) · 맵 밖으로 밀어내는 벽은 원래 있다(걸을 수 있는 칸) — 여기는 말만
+function edgeCheck(dt) {
+  if (mapIdx !== 0) return;   // B-40 절벽 끝은 1-1 에만(B-50)
+  edgeCd -= dt; if (!WORLD || DATA.arena !== WORLD_ARENA || (intro && intro.lock) || edgeCd > 0 || dead) return;
+  const E = DATA.intro.edge, [ox, oy] = IO(); if (E.open || Math.hypot(hero.x - E.x - ox, hero.y - E.y - oy) > E.r) return;
+  if (walkAt(hero.x, hero.y + E.probe) === hero.lv) return;   // 남쪽 한 걸음이 아직 같은 땅이면 끝이 아니다
+  edgeCd = E.cd; heroSay(E.line, 2.6); hero.y -= 4;   // 한 걸음 물러선다
+}
+function makeIntroBg() {
+  const I = DATA.intro, { w, h } = I.arena, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const MIST = [13, 26, 38];
+  // 낭떠러지 — 위는 검고 아래로 갈수록 옅은 안개(바닥이 안 보이는 깊이) · 무늬는 흐리게 얹는다
+  const fog = g.createLinearGradient(0, 0, 0, h); fog.addColorStop(0, '#04070b'); fog.addColorStop(1, `rgb(${MIST})`);
+  g.fillStyle = fog; g.fillRect(0, 0, w, h);
+  g.globalAlpha = 0.3; g.fillStyle = g.createPattern(INTROIMG.abyss, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  const P = I.plateau, path = (dy) => { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y + dy) : g.moveTo(x, y + dy)); g.closePath(); };
+  const rock = g.createPattern(INTROIMG.rockface, 'repeat');
+  for (let k = I.cliff; k >= 1; k -= 2) {                                                         // 절벽 면 — 대지를 아래로 밀어 쌓는다(무늬는 제자리 → 벽처럼 보인다)
+    const d = k / I.cliff; path(k); g.fillStyle = rock; g.fill();
+    g.fillStyle = `rgba(${MIST},${0.08 + 0.9 * d * d})`; g.fill(); }                               // 아래로 갈수록 안개에 잠긴다
+  path(0); g.fillStyle = g.createPattern(FLOORIMG, 'repeat'); g.fill();                           // 대지 위(얼음 바닥 타일)
+  g.save(); path(0); g.clip(); g.lineWidth = 30; g.strokeStyle = 'rgba(0,0,0,0.25)'; path(0); g.stroke(); g.restore();   // 가장자리 안쪽 그늘
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  P.forEach(([x1, y1], i) => {                                                                    // 남쪽을 향한 변 = 절벽 앞 모서리
+    const [x2, y2] = P[(i + 1) % P.length], L = Math.hypot(x2 - x1, y2 - y1); if ((x1 - x2) / L < 0.35) return;   // 바깥 법선의 아래 성분
+    g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.beginPath(); g.moveTo(x1, y1 + 3); g.lineTo(x2, y2 + 3); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = 'rgba(190,212,230,0.55)'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    for (let t = rnd() * 60; t < L; t += 45 + rnd() * 70) {                                       // 모서리에 쌓인 눈(드문드문 · 옅게)
+      const x = x1 + (x2 - x1) * t / L, y = y1 + (y2 - y1) * t / L, rx = 3 + rnd() * 6;
+      g.fillStyle = 'rgba(190,212,230,0.3)'; g.beginPath(); g.ellipse(x, y - 1, rx, 1.5 + rnd(), 0, 0, Math.PI * 2); g.fill(); }
+  });
+  g.lineWidth = 2; g.strokeStyle = 'rgba(120,160,190,0.45)'; path(0); g.stroke();                // 나머지 가장자리
+  return c;
+}
+function startIntro() {
+  const I = DATA.intro;
+  ARENA_MAIN = DATA.arena; DATA.arena = I.arena;
+  enemies = []; drops = []; globes = []; fx = []; parts = []; projs = []; nums = []; portal = null; cleared = !WORLD; dead = false; altars = []; iceFloors = [];   /* 🔄 2026-12-05 화로가 둘 섰다 — 처음 판 세울 때(resetLevel) 하나 + 여기 spawnWorld 하나(시작 장면 길을 헤드리스로 돌아 찾았다 · QA 봇은 ?nointro 라 못 봤다) */
+  const [ox, oy] = IO();
+  if (WORLD) { DATA.arena = WORLD_ARENA; FLOOR = WORLDIMG; spawnWorld(); }   // 설산 맵 — 시작 대지는 맵의 남서쪽 끝(B-24 · 따로 그리지 않는다)
+  hero = mkHero(); restat(); hero.hp = ST.life; hero.x = I.heroStart.x + ox; hero.y = I.heroStart.y + oy; hero.ang = Math.PI / 4; if (!WORLD) { hero.lx = hero.x; hero.ly = hero.y; }
+  if (!WORLD) FLOOR = makeIntroBg();
+  const imp = mkEnemy('goblin', I.imp.x + ox, I.imp.y + oy); imp.sleep = I.imp.wake; imp.face = -1;   // B-25 — 아직 맵에 넣지 않는다(검을 쥐고 걸으면 나타난다)
+  intro = { t: 0, phase: 'lie', lock: true, pose: INTROIMG.lie[0], said: {}, bubble: null, impObj: imp, hint: '', moved: 0, sx: hero.x, sy: hero.y,
+            treeObj: { kind: 'tree', x: I.tree.x + ox, y: I.tree.y + oy },
+            swordObj: { kind: 'swordprop', x: I.sword.x + ox, y: I.sword.y + oy }, swordItem: equip.weapon, sx: hero.x, sy: hero.y };
+  equip.weapon = null; restat(); hero.hp = ST.life;   // B-22 — 검 없이 깨어난다(시작 검은 땅에 꽂혀 있다)
+  $('tl').style.visibility = 'hidden'; $('tlrift').style.display = 'none';   // 시작 장면엔 던전 단계가 없다 — 레벨 · 정수만
+}
+function say(text, dur) { intro.bubble = { text, t: 0, dur }; }
+function setHint(html) { if (intro.hint === html) return; intro.hint = html; const el = $('hint'); el.innerHTML = html; el.style.display = html ? 'block' : 'none'; }
+function introUpdate(dt) {
+  const I = DATA.intro, it = intro; it.t += dt; const ms = I.hero.ms / 1000;
+  if (it.bubble) { it.bubble.t += dt; if (it.bubble.t > it.bubble.dur) it.bubble = null; }
+  if (it.phase === 'lie') {
+    if (it.t > 0.9 && !it.said.wake) { it.said.wake = 1; say(I.lines.wake, 3.0); }
+    if (it.t > 3.9) { it.phase = 'getup'; it.t = 0; }
+  } else if (it.phase === 'getup') {
+    const i = Math.floor(it.t / ms); it.pose = INTROIMG.getup[Math.min(i, I.hero.n.getup - 1)];
+    if (i >= I.hero.n.getup) { it.phase = 'look'; it.t = 0; }
+  } else if (it.phase === 'look') {
+    const i = Math.floor(it.t / ms); it.pose = INTROIMG.look[Math.min(i, I.hero.n.look - 1)];
+    if (it.t > 0.7 && !it.said.look) { it.said.look = 1; say(I.lines.look, 2.6); }
+    if (i >= I.hero.n.look) { it.phase = 'free'; it.t = 0; it.lock = false; it.pose = null; hero.ang = Math.PI / 4; hero.anim = 0; }
+  } else {
+    it.moved = Math.max(it.moved, Math.hypot(hero.x - it.sx, hero.y - it.sy));
+    const imp = it.impObj, near = Math.hypot(imp.x - hero.x, imp.y - hero.y);
+    if (it.swordObj && Math.hypot(it.swordObj.x - hero.x, it.swordObj.y - hero.y) < I.sword.pick) {   // 검을 줍는다 → 🔄 B-43 바로 손에(가방 없음)
+      it.swordObj = null; equip.weapon = it.swordItem; restat(); hero.hp = ST.life; say(I.lines.sword, 2.4); banner('피 묻은 식칼을 손에 쥐었다', '#ff9a8a'); }
+    // B-25 첫 적 — 검을 쥔 자리에서 after 칸 걸으면 앞쪽에 눈보라와 함께 나타난다 · «꿈인가보다» · 바로 덤빈다
+    if (equip.weapon && !invOpen && it.armX === undefined) { it.armX = hero.x; it.armY = hero.y; }
+    if (it.armX !== undefined && !it.impShown && Math.hypot(hero.x - it.armX, hero.y - it.armY) > I.imp.after) {
+      it.impShown = true;   // 🔄 형 «처음 조우하는 몬스터 위치 더 오른쪽으로» — 걷는 쪽 앞이 아니라 주인공 오른쪽으로
+      let px = hero.x + I.imp.ahead, py = hero.y - 10;
+      for (const [ax, ay] of [[I.imp.ahead, -10], [I.imp.ahead, -60], [I.imp.ahead, 40], [I.imp.ahead * 0.7, -20], [110, -20]]) {
+        px = hero.x + ax; py = hero.y + ay; if (!WORLD || walkAt(px, py) === hero.lv) break; }
+      imp.x = px; imp.y = py; imp.sleep = 0; imp.cd = 1.4; imp.face = px > hero.x ? -1 : 1; enemies.push(imp);
+      fx.push({ type: 'ring', x: px, y: py, r: 4, r2: 40, t: 0, dur: 0.5, col: '#cfe8f7' });
+      for (let k = 0; k < 26; k++) parts.push({ x: px + R(-10, 10), y: py - R(0, 30), vx: R(-70, 70), vy: R(-90, 10), life: R(0.4, 0.8), t: 0, col: k % 3 ? '#e6f2fb' : '#9fb8cc' });
+      say(I.lines.dream, 3.4);
+    }
+    if (it.moved < 90 && it.swordObj) setHint('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동');
+    else if (it.swordObj) setHint('');
+    else if (!it.impShown) setHint('');
+    else if (!imp.dead) setHint('<kbd>좌클릭</kbd> 공격 — 마우스 쪽으로 벤다');
+    else { setHint('정수를 얻었다 — 동쪽 길을 따라 →'); $('tl').style.visibility = 'visible'; }
+    if (imp.dead && hero.x > I.exitX + IO()[0]) endIntro();
+  }
+}
+function introDrawBubble() {
+  const el = $('bubble'), b = intro.bubble;
+  if (!b || invOpen) { el.style.display = 'none'; return; }   // 가방 창 위로 비치지 않게
+  const n = Math.min(b.text.length, Math.floor(b.t * 16));                                       // 한 글자씩
+  el.textContent = b.text.slice(0, Math.max(1, n)); el.style.display = 'block';
+  const p = toScreen(hero.x, hero.y - (intro.lock && intro.phase === 'lie' ? 34 : 74));
+  el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; el.style.opacity = b.t > b.dur - 0.4 ? Math.max(0, (b.dur - b.t) / 0.4) : 1;
+}
+function endIntro() {
+  const keepLv = pLevel, keepXp = xp;
+  if (WORLD) {   // 설산 — 화면을 바꾸지 않는다(B-24). 시작 장면만 끝내고 그대로 오른다
+    if (!equip.weapon) { const i = bag.indexOf(intro.swordItem); if (i >= 0) bag.splice(i, 1); equip.weapon = intro.swordItem; restat(); }
+    setHint(''); $('bubble').style.display = 'none'; intro = null;
+    $('tl').style.visibility = 'visible'; $('tlrift').style.display = '';
+    try { localStorage.setItem('projecth_intro_done', '1'); } catch (e) {}
+    banner('설산 — 길을 따라 꼭대기까지 올라라', '#9fd3ff'); return;
+  }
+  if (!equip.weapon) { const i = bag.indexOf(intro.swordItem); if (i >= 0) bag.splice(i, 1); equip.weapon = intro.swordItem; restat(); }   // 검 없이 끝나는 길은 없지만(악마가 안 깬다) 혹시 몰라
+  intro.lock = true; setHint(''); $('bubble').style.display = 'none'; $('fade').style.opacity = 1;
+  setTimeout(() => {
+    intro = null; DATA.arena = ARENA_MAIN; FLOOR = makeFloor(); resetLevel(); pLevel = keepLv; xp = keepXp; restat(); hero.hp = ST.life;
+    $('tl').style.visibility = 'visible'; $('tlrift').style.display = ''; $('fade').style.opacity = 0;
+    try { localStorage.setItem('projecth_intro_done', '1'); } catch (e) {}
+    banner('환생 던전 1단계 — 무리를 쓸어 수호자를 깨워라', '#9fd3ff');
+  }, 650);
+}
+(async () => {
+  try { await loadAtlas(); await loadAll(); } catch (e) { $('load').textContent = '그림을 못 읽었다: ' + e; return; }
+  // 🔄 B-50 — 맵 자리 · 소품은 applyMap(0) 이 정한다(불러올 때)   // B-40 — 절벽 끝 판결 팻말 = 아래 길의 표지
+  FLOOR = makeFloor(); makeIcons();
+  equip = { weapon: null, armor: null, ring: null, amulet: null };
+  ST = calcStats(); resetLevel();
+  const start = makeItem('weapon', 0); start.name = '피 묻은 식칼'; start.bound = true; equip.weapon = start; restat(); hero.hp = ST.life;   // B-27 — 버릴 수 없다(나중에 제단에 꽂는다) · 🔄 옛 이름 «피묻은 단검»
+  $('load').style.display = 'none';
+  loadLaterWeapons();   // 검 층 — 게임이 돈 뒤 뒤에서
+  // 🔄 2026-12-02 새로고침하면 늘 처음(시작 장면)부터 — 형 «새로고침하면 처음부터 플레이할 수 있도록» · 옛 판은 브라우저에 «봤다»를 기억해 두 번째부터 건너뛰었다
+  if (!BOT && !Q.has('nointro')) startIntro();
+  else banner(WORLD ? '설산 — 길을 따라 꼭대기까지 올라라' : '환생 던전 1단계 — 무리를 쓸어 수호자를 깨워라', '#9fd3ff');
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

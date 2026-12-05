@@ -1,0 +1,504 @@
+{
+ "w": 2000,
+ "h": 1500,
+ "cell": 4,
+ "props": [
+  {
+   "kind": "altar",
+   "x": 1640,
+   "y": 805,
+   "fl": false
+  },
+  {
+   "kind": "t9_m",
+   "x": 164,
+   "y": 1090,
+   "fl": false
+  },
+  {
+   "kind": "ice_b",
+   "x": 631,
+   "y": 998,
+   "fl": true
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1612,
+   "y": 989,
+   "fl": true
+  },
+  {
+   "kind": "ice_b",
+   "x": 1245,
+   "y": 1203,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 1336,
+   "y": 649,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 474,
+   "y": 229,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 66,
+   "y": 176,
+   "fl": true
+  },
+  {
+   "kind": "t9_s",
+   "x": 1195,
+   "y": 674,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1796,
+   "y": 812,
+   "fl": false
+  },
+  {
+   "kind": "t33_m",
+   "x": 324,
+   "y": 1079,
+   "fl": false
+  },
+  {
+   "kind": "t50_l",
+   "x": 1772,
+   "y": 995,
+   "fl": true
+  },
+  {
+   "kind": "t9_l",
+   "x": 1737,
+   "y": 166,
+   "fl": false
+  },
+  {
+   "kind": "ice_b",
+   "x": 1135,
+   "y": 842,
+   "fl": false
+  },
+  {
+   "kind": "ice_b",
+   "x": 1476,
+   "y": 493,
+   "fl": false
+  },
+  {
+   "kind": "ice_c",
+   "x": 938,
+   "y": 1040,
+   "fl": false
+  },
+  {
+   "kind": "sinner_block",
+   "x": 1922,
+   "y": 356,
+   "fl": false
+  },
+  {
+   "kind": "t0_l",
+   "x": 1430,
+   "y": 1147,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 487,
+   "y": 578,
+   "fl": true
+  },
+  {
+   "kind": "chain",
+   "x": 1448,
+   "y": 1329,
+   "fl": true
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1743,
+   "y": 540,
+   "fl": false
+  },
+  {
+   "kind": "t9_l",
+   "x": 752,
+   "y": 1090,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1257,
+   "y": 1436,
+   "fl": true
+  },
+  {
+   "kind": "t33_s",
+   "x": 614,
+   "y": 437,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 694,
+   "y": 246,
+   "fl": true
+  },
+  {
+   "kind": "sinner_block",
+   "x": 1937,
+   "y": 785,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 1036,
+   "y": 1259,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 1471,
+   "y": 1024,
+   "fl": false
+  },
+  {
+   "kind": "t33_l",
+   "x": 721,
+   "y": 1216,
+   "fl": false
+  },
+  {
+   "kind": "t33_m",
+   "x": 146,
+   "y": 330,
+   "fl": false
+  },
+  {
+   "kind": "ice_c",
+   "x": 1510,
+   "y": 722,
+   "fl": true
+  },
+  {
+   "kind": "sinner_block",
+   "x": 1623,
+   "y": 327,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 856,
+   "y": 168,
+   "fl": true
+  },
+  {
+   "kind": "t9_m",
+   "x": 615,
+   "y": 1130,
+   "fl": false
+  },
+  {
+   "kind": "chain",
+   "x": 1951,
+   "y": 569,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 781,
+   "y": 511,
+   "fl": false
+  },
+  {
+   "kind": "t33_m",
+   "x": 1537,
+   "y": 1142,
+   "fl": false
+  },
+  {
+   "kind": "t50_s",
+   "x": 1908,
+   "y": 167,
+   "fl": false
+  },
+  {
+   "kind": "ice_c",
+   "x": 144,
+   "y": 619,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 1793,
+   "y": 372,
+   "fl": false
+  },
+  {
+   "kind": "t57_s",
+   "x": 367,
+   "y": 626,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1041,
+   "y": 1048,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1589,
+   "y": 216,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1009,
+   "y": 691,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 460,
+   "y": 955,
+   "fl": false
+  },
+  {
+   "kind": "t10_l",
+   "x": 1441,
+   "y": 333,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 880,
+   "y": 521,
+   "fl": true
+  },
+  {
+   "kind": "t0_s",
+   "x": 1331,
+   "y": 303,
+   "fl": true
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1630,
+   "y": 706,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 285,
+   "y": 951,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 1323,
+   "y": 938,
+   "fl": false
+  },
+  {
+   "kind": "t0_m",
+   "x": 622,
+   "y": 1290,
+   "fl": true
+  },
+  {
+   "kind": "t9_l",
+   "x": 287,
+   "y": 277,
+   "fl": true
+  },
+  {
+   "kind": "t33_l",
+   "x": 448,
+   "y": 469,
+   "fl": true
+  },
+  {
+   "kind": "ice_b",
+   "x": 1078,
+   "y": 348,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 1354,
+   "y": 555,
+   "fl": false
+  },
+  {
+   "kind": "bones",
+   "x": 242,
+   "y": 449,
+   "fl": false
+  },
+  {
+   "kind": "t57_s",
+   "x": 186,
+   "y": 1200,
+   "fl": false
+  },
+  {
+   "kind": "rocks",
+   "x": 561,
+   "y": 1014,
+   "fl": false
+  },
+  {
+   "kind": "drift",
+   "x": 1511,
+   "y": 683,
+   "fl": true
+  },
+  {
+   "kind": "rocks",
+   "x": 1614,
+   "y": 260,
+   "fl": true
+  },
+  {
+   "kind": "drift",
+   "x": 1529,
+   "y": 236,
+   "fl": false
+  },
+  {
+   "kind": "rock_big",
+   "x": 1317,
+   "y": 1235,
+   "fl": false
+  },
+  {
+   "kind": "drift",
+   "x": 1184,
+   "y": 1202,
+   "fl": false
+  },
+  {
+   "kind": "stump",
+   "x": 181,
+   "y": 405,
+   "fl": false
+  }
+ ],
+ "offset": [
+  0,
+  780
+ ],
+ "fh": 64,
+ "kmax": 17,
+ "ramps": [
+  {
+   "x": 1258,
+   "y": 1030,
+   "k": 2
+  },
+  {
+   "x": 1800,
+   "y": 620,
+   "k": 3
+  }
+ ],
+ "packs": [
+  {
+   "x": 1319,
+   "y": 853,
+   "lv": 2
+  },
+  {
+   "x": 1600,
+   "y": 775,
+   "lv": 2
+  },
+  {
+   "x": 1799,
+   "y": 631,
+   "lv": 2
+  },
+  {
+   "x": 1858,
+   "y": 350,
+   "lv": 3
+  }
+ ],
+ "guardian": {
+  "x": 1860,
+  "y": 330
+ },
+ "path": [
+  [
+   960,
+   1135,
+   1
+  ],
+  [
+   1150,
+   1150,
+   1
+  ],
+  [
+   1250,
+   1100,
+   1
+  ],
+  [
+   1265,
+   960,
+   2
+  ],
+  [
+   1300,
+   860,
+   2
+  ],
+  [
+   1500,
+   780,
+   2
+  ],
+  [
+   1720,
+   770,
+   2
+  ],
+  [
+   1790,
+   700,
+   2
+  ],
+  [
+   1810,
+   540,
+   3
+  ],
+  [
+   1850,
+   440,
+   3
+  ],
+  [
+   1860,
+   330,
+   3
+  ]
+ ],
+ "source": "Studio/projects/ProjectH/resources/art/compose/world/bake_world.py",
+ "props_b62": {
+  "swapped": 0,
+  "dropped": 0,
+  "added": 7
+ }
+}
