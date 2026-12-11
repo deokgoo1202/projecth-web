@@ -1,0 +1,409 @@
+{
+ "w": 1800,
+ "h": 1320,
+ "cell": 4,
+ "props": [
+  {
+   "kind": "t33_m",
+   "x": 983,
+   "y": 1189,
+   "fl": true
+  },
+  {
+   "kind": "t50_m",
+   "x": 1239,
+   "y": 205,
+   "fl": false
+  },
+  {
+   "kind": "ice_a",
+   "x": 1570,
+   "y": 1275,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 218,
+   "y": 783,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1063,
+   "y": 390,
+   "fl": true
+  },
+  {
+   "kind": "chain",
+   "x": 1030,
+   "y": 947,
+   "fl": true
+  },
+  {
+   "kind": "t9_l",
+   "x": 1209,
+   "y": 324,
+   "fl": false
+  },
+  {
+   "kind": "sinner_block",
+   "x": 810,
+   "y": 1093,
+   "fl": true
+  },
+  {
+   "kind": "t50_m",
+   "x": 540,
+   "y": 1245,
+   "fl": true
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 664,
+   "y": 718,
+   "fl": false
+  },
+  {
+   "kind": "chain",
+   "x": 1526,
+   "y": 1062,
+   "fl": true
+  },
+  {
+   "kind": "ice_b",
+   "x": 536,
+   "y": 732,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 710,
+   "y": 512,
+   "fl": false
+  },
+  {
+   "kind": "ice_b",
+   "x": 1503,
+   "y": 224,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 1288,
+   "y": 1035,
+   "fl": true
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1533,
+   "y": 705,
+   "fl": false
+  },
+  {
+   "kind": "ice_c",
+   "x": 1176,
+   "y": 1233,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 647,
+   "y": 1203,
+   "fl": true
+  },
+  {
+   "kind": "ice_b",
+   "x": 383,
+   "y": 793,
+   "fl": false
+  },
+  {
+   "kind": "ice_b",
+   "x": 711,
+   "y": 847,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 1592,
+   "y": 881,
+   "fl": true
+  },
+  {
+   "kind": "chain",
+   "x": 1686,
+   "y": 1200,
+   "fl": true
+  },
+  {
+   "kind": "sinner_block",
+   "x": 984,
+   "y": 568,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 1329,
+   "y": 717,
+   "fl": true
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1021,
+   "y": 749,
+   "fl": false
+  },
+  {
+   "kind": "chain",
+   "x": 1726,
+   "y": 329,
+   "fl": false
+  },
+  {
+   "kind": "t10_s",
+   "x": 914,
+   "y": 461,
+   "fl": true
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1182,
+   "y": 570,
+   "fl": true
+  },
+  {
+   "kind": "bones",
+   "x": 1302,
+   "y": 1169,
+   "fl": true
+  },
+  {
+   "kind": "ice_c",
+   "x": 1198,
+   "y": 799,
+   "fl": true
+  },
+  {
+   "kind": "chain",
+   "x": 458,
+   "y": 556,
+   "fl": false
+  },
+  {
+   "kind": "ice_b",
+   "x": 845,
+   "y": 810,
+   "fl": true
+  },
+  {
+   "kind": "sinner_block",
+   "x": 959,
+   "y": 1286,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1499,
+   "y": 370,
+   "fl": true
+  },
+  {
+   "kind": "sinner_block",
+   "x": 1418,
+   "y": 516,
+   "fl": true
+  },
+  {
+   "kind": "t0_l",
+   "x": 848,
+   "y": 693,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 1698,
+   "y": 713,
+   "fl": false
+  },
+  {
+   "kind": "bones",
+   "x": 1758,
+   "y": 1115,
+   "fl": false
+  },
+  {
+   "kind": "chain",
+   "x": 654,
+   "y": 1116,
+   "fl": true
+  },
+  {
+   "kind": "sinner_block",
+   "x": 467,
+   "y": 934,
+   "fl": true
+  },
+  {
+   "kind": "t57_l",
+   "x": 153,
+   "y": 392,
+   "fl": false
+  },
+  {
+   "kind": "t57_s",
+   "x": 44,
+   "y": 870,
+   "fl": false
+  },
+  {
+   "kind": "ice_c",
+   "x": 1713,
+   "y": 166,
+   "fl": false
+  },
+  {
+   "kind": "sinner_neck",
+   "x": 1665,
+   "y": 504,
+   "fl": false
+  },
+  {
+   "kind": "sinner_block",
+   "x": 1172,
+   "y": 976,
+   "fl": false
+  },
+  {
+   "kind": "sinner_block",
+   "x": 1285,
+   "y": 1299,
+   "fl": true
+  },
+  {
+   "kind": "ice_a",
+   "x": 1367,
+   "y": 809,
+   "fl": false
+  },
+  {
+   "kind": "ice_a",
+   "x": 1709,
+   "y": 818,
+   "fl": false
+  },
+  {
+   "kind": "rock_big",
+   "x": 916,
+   "y": 786,
+   "fl": false
+  },
+  {
+   "kind": "rocks",
+   "x": 608,
+   "y": 482,
+   "fl": false
+  },
+  {
+   "kind": "rock_big",
+   "x": 1061,
+   "y": 309,
+   "fl": false
+  },
+  {
+   "kind": "drift",
+   "x": 1128,
+   "y": 274,
+   "fl": true
+  },
+  {
+   "kind": "rock_big",
+   "x": 1642,
+   "y": 747,
+   "fl": false
+  },
+  {
+   "kind": "rocks",
+   "x": 286,
+   "y": 817,
+   "fl": false
+  },
+  {
+   "kind": "stump",
+   "x": 641,
+   "y": 1278,
+   "fl": true
+  }
+ ],
+ "offset": [
+  0,
+  0
+ ],
+ "fh": 64,
+ "kmax": 14,
+ "ramps": [],
+ "packs": [
+  {
+   "x": 755,
+   "y": 940,
+   "lv": 1
+  },
+  {
+   "x": 1028,
+   "y": 818,
+   "lv": 1
+  },
+  {
+   "x": 1281,
+   "y": 674,
+   "lv": 1
+  }
+ ],
+ "guardian": null,
+ "path": [
+  [
+   192,
+   1140,
+   1
+  ],
+  [
+   480,
+   1032,
+   1
+  ],
+  [
+   840,
+   912,
+   1
+  ],
+  [
+   1200,
+   732,
+   1
+  ],
+  [
+   1470,
+   540,
+   1
+  ],
+  [
+   1590,
+   288,
+   1
+  ]
+ ],
+ "exit": {
+  "x": 1590,
+  "y": 258
+ },
+ "entry": {
+  "x": 192,
+  "y": 1140
+ },
+ "mode": "lake",
+ "source": "Studio/projects/ProjectH/resources/art/compose/world/bake_world.py",
+ "props_b62": {
+  "swapped": 0,
+  "dropped": 0,
+  "added": 7
+ }
+}
